@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cuberro iOS UI Preview</title>
+  <style>
+    :root {
+      --accent: #4DB395;
+      --accent-deep: #2d826c;
+      --bg: #f7fbf9;
+      --text: #1c2422;
+      --muted: #5a6662;
+      --surface: #fff;
+      --trust-navy: #1e3a5f;
+      --trust-green: #00b67a;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #1a1f1e;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+      overflow-y: auto;
+    }
+    h1 { color: #fff; font-size: 1.1rem; font-weight: 600; margin: 0 0 6px; flex-shrink: 0; }
+    .note {
+      color: #9aa8a3; font-size: 0.85rem; margin-bottom: 16px;
+      text-align: center; max-width: 460px; line-height: 1.4; flex-shrink: 0;
+    }
+    .screen-switch {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+      margin-bottom: 18px; flex-shrink: 0; max-width: 720px;
+    }
+    .screen-switch button {
+      border: 0; background: #2a3331; color: #d7e4df;
+      padding: 8px 12px; border-radius: 999px; cursor: pointer; font-size: 0.75rem;
+    }
+    .screen-switch button.active { background: var(--accent); color: #fff; }
+
+    .phone {
+      width: 320px;
+      height: min(680px, calc(100vh - 160px));
+      min-height: 540px;
+      border-radius: 36px;
+      background: var(--bg);
+      border: 10px solid #111;
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .notch {
+      height: 26px; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; flex-shrink: 0;
+    }
+
+    .screen {
+      display: none;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    .screen.active { display: flex; }
+
+    .chrome { flex-shrink: 0; }
+    .nav-title { padding: 6px 16px 8px; font-size: 1.3rem; font-weight: 700; }
+    .nav-inline {
+      display: flex; align-items: center; justify-content: center;
+      padding: 8px 12px; font-weight: 650; font-size: 0.95rem;
+      background: var(--bg); border-bottom: 1px solid rgba(0,0,0,.04);
+    }
+    .nav-inline .back { position: absolute; left: 14px; color: var(--accent-deep); font-size: 0.9rem; }
+
+    .scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 0 14px 16px;
+      touch-action: pan-y;
+    }
+
+    .eyebrow { color: var(--muted); font-size: 0.8rem; font-weight: 500; }
+    .h1 { font-size: 1.45rem; font-weight: 700; margin: 4px 0 10px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile {
+      background: var(--surface); border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(0,0,0,.06); box-shadow: 0 3px 8px rgba(0,0,0,.04);
+    }
+    .tile img {
+      width: 100%; height: 78px; object-fit: cover;
+      background: rgba(77,179,149,.15); display: block;
+    }
+    .tile .label {
+      padding: 10px; font-size: 0.72rem; font-weight: 650;
+      line-height: 1.25; min-height: 42px;
+    }
+    .product-card .label { min-height: 58px; }
+    .product-card .price {
+      padding: 0 10px 10px; color: var(--accent-deep);
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .product-card img { height: 110px; }
+
+    .tabbar {
+      display: flex; border-top: 1px solid rgba(0,0,0,.08); background: #fff;
+      padding: 6px 0 8px; flex-shrink: 0;
+    }
+    .tab { flex: 1; text-align: center; font-size: 0.55rem; color: var(--muted); line-height: 1.15; }
+    .tab strong { display: block; font-size: 0.95rem; margin-bottom: 1px; }
+    .tab.active { color: var(--accent-deep); font-weight: 600; }
+    .badge {
+      display: inline-block; background: #e53935; color: #fff;
+      border-radius: 8px; font-size: 0.5rem; padding: 1px 4px; margin-left: 1px;
+      vertical-align: top;
+    }
+
+    .search {
+      margin: 0 14px 10px; background: #e8eeeb; border-radius: 10px;
+      padding: 9px 12px; color: var(--muted); font-size: 0.82rem;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .view-all {
+      margin: 0 0 12px; background: #fff; border: 1px solid rgba(77,179,149,.25);
+      border-radius: 12px; padding: 11px 12px; display: flex; justify-content: space-between;
+      color: var(--accent-deep); font-size: 0.82rem; font-weight: 650;
+    }
+
+    .onboard {
+      background: linear-gradient(145deg, #f7fbf9, #fff, rgba(77,179,149,.18));
+      text-align: center;
+    }
+    .onboard .scroll {
+      display: flex;
+      flex-direction: column;
+      padding: 12px 22px 8px;
+    }
+    .onboard .footer {
+      flex-shrink: 0;
+      padding: 8px 22px 24px;
+    }
+    .skip-row { text-align: right; height: 28px; }
+    .skip-row button {
+      border: 0; background: transparent; color: var(--muted);
+      font-weight: 650; font-size: 0.85rem; cursor: pointer;
+    }
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem; font-weight: 600; margin-top: 8px;
+    }
+    .icon-circle {
+      width: 88px; height: 88px; border-radius: 50%; margin: 20px auto 16px;
+      background: rgba(77,179,149,.15); display: grid; place-items: center;
+      font-size: 2rem; color: var(--accent-deep);
+    }
+    .onboard h2 { font-size: 1.15rem; margin: 0 12px 10px; }
+    .onboard p { color: var(--muted); font-size: 0.9rem; margin: 0 8px 18px; line-height: 1.4; }
+    .cta {
+      display: block; width: 100%; background: var(--accent); color: #fff; border: 0;
+      border-radius: 14px; padding: 14px; font-weight: 700; font-size: 1rem; cursor: pointer;
+    }
+    .dots { margin: 8px 0 14px; }
+    .dots span {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: #c5d5cf; margin: 0 3px;
+    }
+    .dots span.on { background: var(--accent-deep); }
+
+    .row {
+      display: flex; gap: 12px; align-items: center; background: #fff;
+      border-radius: 12px; padding: 10px; margin-bottom: 10px;
+      border: 1px solid rgba(0,0,0,.05);
+    }
+    .thumb {
+      width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
+      background: rgba(77,179,149,.12); flex-shrink: 0;
+    }
+    .row .name { font-weight: 650; font-size: 0.88rem; }
+    .row .price { color: var(--accent-deep); font-size: 0.8rem; font-weight: 600; margin-top: 2px; }
+    .row .meta { color: var(--muted); font-size: 0.7rem; margin-top: 2px; }
+    .toolbar-right {
+      display: flex; gap: 10px; align-items: center; color: var(--accent-deep); font-size: 0.95rem;
+    }
+    .list-section {
+      font-size: 0.72rem; color: var(--muted); font-weight: 650;
+      margin: 14px 0 8px; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .link {
+      background: #fff; border-radius: 12px; padding: 12px;
+      margin-bottom: 8px; border: 1px solid rgba(0,0,0,.05);
+      display: flex; align-items: center; gap: 10px; font-size: 0.88rem;
+    }
+    .link .ico { color: var(--accent-deep); width: 22px; text-align: center; flex-shrink: 0; }
+    .link.danger, .link.danger .ico { color: #c62828; }
+    .sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .empty {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; color: var(--muted); font-size: 0.88rem; line-height: 1.45; gap: 12px;
+    }
+    .empty .cta { width: auto; padding: 10px 18px; font-size: 0.9rem; }
+    .empty .ghost {
+      border: 0; background: transparent; color: var(--accent-deep);
+      font-weight: 650; font-size: 0.85rem; cursor: pointer;
+    }
+
+    .webview-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: #fff; border-bottom: 1px solid rgba(0,0,0,.06);
+      font-size: 0.82rem; font-weight: 600; gap: 8px;
+    }
+    .progress { height: 3px; background: #e4ebe8; flex-shrink: 0; }
+    .progress > span { display: block; height: 100%; width: 62%; background: var(--accent); }
+    .webview-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      background: #fff;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start;
+      color: var(--muted);
+      padding: 28px 20px;
+      text-align: center; font-size: 0.84rem; line-height: 1.45;
+    }
+    .toast {
+      position: absolute; left: 12px; right: 12px; bottom: 72px;
+      background: #2e7d32; color: #fff; text-align: left;
+      padding: 12px 14px; font-size: 0.78rem; font-weight: 600; z-index: 2;
+      border-radius: 14px; box-shadow: 0 8px 18px rgba(0,0,0,.2);
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .toast .sub { color: rgba(255,255,255,.9); font-weight: 500; font-size: 0.72rem; margin-top: 2px; }
+    .error-box {
+      background: var(--bg);
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 24px; gap: 10px;
+    }
+    .chip {
+      display: inline-flex; gap: 6px; background: #eef6f3; color: var(--accent-deep);
+      border-radius: 999px; padding: 4px 10px; font-size: 0.7rem; font-weight: 650; margin-bottom: 8px;
+    }
+    .scroll-hint {
+      text-align: center; color: #8aa39a; font-size: 0.68rem; padding: 6px 0 2px;
+    }
+
+    /* Home hero */
+    .hero {
+      margin: 0 -14px 0;
+      height: 280px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.55)),
+        radial-gradient(circle at 30% 40%, #3a4a46, #1a1a1a);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 20px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "▶ looping hero.mp4";
+      position: absolute; top: 12px; right: 12px;
+      font-size: 0.62rem; opacity: .55; letter-spacing: .02em;
+    }
+    .hero .serif { font-family: Georgia, serif; font-style: italic; font-size: 1.35rem; font-weight: 500; }
+    .hero .cta-light {
+      display: inline-block; margin-top: 10px; background: #fff; color: var(--text);
+      border-radius: 4px; padding: 9px 14px; font-size: 0.78rem; font-weight: 650;
+    }
+    .section-title {
+      font-size: 1.15rem; font-weight: 700; margin: 18px 0 10px;
+    }
+
+    .trust {
+      margin: 8px -14px 0;
+      padding: 22px 16px;
+      background: #f8fbff;
+      text-align: center;
+    }
+    .trust-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1.5px solid var(--trust-navy); color: var(--trust-navy);
+      background: #fff; border-radius: 999px; padding: 6px 12px;
+      font-size: 0.62rem; margin-bottom: 16px;
+    }
+    .trust-marks { display: flex; justify-content: center; gap: 28px; }
+    .trust-marks div { font-size: 0.62rem; color: var(--muted); }
+    .trust-marks strong {
+      display: block; font-family: Georgia, serif; font-size: 1.4rem;
+      color: var(--text); margin-bottom: 4px;
+    }
+
+    .tp {
+      margin: 0 -14px;
+      padding: 18px 14px 22px;
+      background: #fff;
+    }
+    .tp-card {
+      border: 1px solid #e7e7e7; border-radius: 4px; padding: 14px;
+      display: flex; gap: 10px; align-items: center;
+    }
+    .tp-stars { display: flex; gap: 2px; margin-bottom: 6px; }
+    .tp-star {
+      width: 16px; height: 16px; background: var(--trust-green);
+      color: #fff; font-size: 0.55rem; display: grid; place-items: center;
+    }
+    .tp-arrow {
+      width: 28px; height: 28px; background: var(--trust-green); color: #fff;
+      border-radius: 4px; display: grid; place-items: center; flex-shrink: 0; margin-left: auto;
+      font-size: 0.75rem;
+    }
+
+    .order-row {
+      background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      border: 1px solid rgba(0,0,0,.05);
+    }
+    .order-row .top { display: flex; justify-content: space-between; gap: 8px; font-weight: 650; }
+    .order-row .top .amt { color: var(--accent-deep); }
+    .status {
+      display: inline-block; margin-top: 6px; background: #eef6f3; color: var(--accent-deep);
+      font-size: 0.68rem; font-weight: 650; padding: 3px 8px; border-radius: 999px;
+    }
+
+    .form {
+      background: #fff; border-radius: 12px; padding: 14px; border: 1px solid rgba(0,0,0,.05);
+      margin-top: 8px;
+    }
+    .form label {
+      display: block; font-size: 0.72rem; color: var(--muted); margin: 10px 0 4px;
+    }
+    .form input {
+      width: 100%; border: 1px solid #d5ddd9; border-radius: 8px;
+      padding: 10px 12px; font-size: 0.9rem; background: #fafcfb;
+    }
+    /* My account (native) */
+    .profile-card {
+      background: #fff; border-radius: 12px; padding: 14px; border: 1px solid rgba(0,0,0,.05);
+      display: flex; align-items: center; gap: 12px; margin-top: 6px;
+    }
+    .avatar {
+      width: 50px; height: 50px; border-radius: 50%; background: var(--accent-deep); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 1.05rem; flex-shrink: 0;
+    }
+    .kv {
+      background: #fff; border: 1px solid rgba(0,0,0,.05); border-radius: 12px; overflow: hidden;
+    }
+    .kv > div {
+      display: flex; justify-content: space-between; gap: 10px; padding: 11px 12px; font-size: 0.85rem;
+    }
+    .kv > div + div { border-top: 1px solid rgba(0,0,0,.06); }
+    .kv .v { color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kv .action { color: var(--accent-deep); justify-content: flex-start; }
+    .chev { margin-left: auto; color: #b5c2bd; }
+    [data-go] { cursor: pointer; }
+    [data-go]:hover { filter: brightness(.97); }
+    .new-flag {
+      display: inline-block; background: #fff3cd; color: #8a6d00; font-size: 0.58rem; font-weight: 700;
+      border-radius: 6px; padding: 1px 5px; margin-left: 6px; vertical-align: middle; letter-spacing: .03em;
+    }
+    .spinner {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 3px solid #d7e6e0; border-top-color: var(--accent-deep);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Simulated website inside web view */
+    .site { width: 100%; text-align: left; color: #3a3a3a; }
+    .site-utility {
+      background: #3a3a3a; color: #eee; font-size: 0.55rem; letter-spacing: .1em; text-transform: uppercase;
+      display: flex; justify-content: space-between; padding: 6px 10px; margin: -28px -20px 14px;
+    }
+    .site h3 { font-size: 0.95rem; margin: 0 0 10px; color: #222; }
+    .site-card { border: 1px solid #e2ddd6; padding: 10px; margin-bottom: 8px; font-size: 0.75rem; line-height: 1.4; }
+    .site-footer { background: #f5f5f5; margin: 18px -20px -28px; padding: 14px 16px 22px; font-size: 0.68rem; }
+    .site-footer .label { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 0.6rem; margin-bottom: 6px; }
+    .removed { display: none; }
+    .show-removed .removed {
+      display: inline-flex; outline: 2px dashed #e53935; outline-offset: 2px; opacity: .55;
+      position: relative; text-decoration: line-through;
+    }
+    .show-removed .removed.block { display: block; }
+    .store-badge {
+      display: inline-flex; align-items: center; gap: 4px; background: #000; color: #fff;
+      border-radius: 5px; padding: 4px 7px; font-size: 0.58rem; margin-right: 4px;
+    }
+    .toggle-removed {
+      margin-top: 10px; border: 1px dashed #e53935; background: #fff; color: #c62828;
+      border-radius: 8px; padding: 6px 10px; font-size: 0.7rem; cursor: pointer;
+    }
+
+    .sheet-chrome {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; background: #fff; border-bottom: 1px solid rgba(0,0,0,.06);
+      font-weight: 650;
+    }
+  </style>
+</head>
+<body>
+  <h1>Cuberro — current app UI preview</h1>
+  <p class="note">
+    Browser mock of today’s build. Tabs: Home · Shop · Wishlist · Orders · Account.
+    Scroll inside the phone frame.
+  </p>
+
+  <div class="screen-switch">
+    <button class="active" data-screen="onboarding">Onboarding</button>
+    <button data-screen="home">Home</button>
+    <button data-screen="shop">Shop</button>
+    <button data-screen="grid">Product grid</button>
+    <button data-screen="product">Product + toast</button>
+    <button data-screen="wishlist-empty">Wishlist empty</button>
+    <button data-screen="wishlist">Wishlist synced</button>
+    <button data-screen="orders">Orders</button>
+    <button data-screen="login">Login</button>
+    <button data-screen="account">Account (out)</button>
+    <button data-screen="account-in">Account (in)</button>
+    <button data-screen="myaccount-loading">My account · loading <b>NEW</b></button>
+    <button data-screen="myaccount">My account <b>NEW</b></button>
+    <button data-screen="myaccount-error">My account · error <b>NEW</b></button>
+    <button data-screen="myaccount-edit">Edit details <b>NEW</b></button>
+    <button data-screen="web-addresses">Addresses (web, signed in) <b>NEW</b></button>
+    <button data-screen="web-footer">Website · Google Play hidden <b>NEW</b></button>
+  </div>
+
+  <div class="phone">
+    <div class="notch chrome">9:41</div>
+
+    <!-- Onboarding -->
+    <div class="screen onboard active" id="onboarding">
+      <div class="scroll">
+        <div class="skip-row"><button type="button">Skip</button></div>
+        <div class="brand">Cuberro</div>
+        <div class="icon-circle">♡</div>
+        <h2>Made for every little milestone</h2>
+        <p>Thoughtfully chosen essentials for your baby’s everyday adventures.</p>
+        <div class="dots"><span class="on"></span><span></span></div>
+      </div>
+      <div class="footer">
+        <button class="cta" type="button">Continue</button>
+      </div>
+    </div>
+
+    <!-- Home -->
+    <div class="screen" id="home">
+      <div class="nav-inline chrome" style="font-family:Georgia,serif">Cuberro</div>
+      <div class="scroll">
+        <div class="scroll-hint">↕ scroll home</div>
+        <div class="hero">
+          <div style="font-size:1.05rem;font-weight:650">Made for every</div>
+          <div class="serif">little milestone</div>
+          <p style="margin:8px 0 0;font-size:0.78rem;opacity:.92;line-height:1.35">
+            Thoughtfully chosen essentials for your baby’s everyday adventures.
+          </p>
+          <span class="cta-light">Discover Cuberro</span>
+        </div>
+
+        <div class="section-title">Shop by category</div>
+        <div class="grid" id="home-cats"></div>
+        <div class="view-all" style="margin-top:12px"><span>View all categories</span><span>›</span></div>
+
+        <div class="trust">
+          <div class="trust-kicker">✓ Trust & Certifications</div>
+          <div class="trust-marks">
+            <div><strong>CE</strong>CE certification</div>
+            <div><strong>UKCA</strong>UKCA certification</div>
+          </div>
+        </div>
+
+        <div class="tp">
+          <div class="tp-card">
+            <div>
+              <div class="tp-stars">
+                <span class="tp-star">★</span><span class="tp-star">★</span><span class="tp-star">★</span>
+                <span class="tp-star">★</span><span class="tp-star">★</span>
+              </div>
+              <div style="font-size:0.78rem;font-weight:600">★ Trustpilot</div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:0.78rem;font-weight:600;color:var(--text)">See our reviews</div>
+              <div class="sub">What parents say about Cuberro</div>
+            </div>
+            <div class="tp-arrow">→</div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar chrome" data-active="home"></div>
+    </div>
+
+    <!-- Shop -->
+    <div class="screen" id="shop">
+      <div class="nav-title chrome">Shop</div>
+      <div class="search chrome">🔍 Search Cuberro</div>
+      <div class="scroll">
+        <div class="scroll-hint">↕ scroll categories</div>
+        <div class="eyebrow">Find their everyday essentials</div>
+        <div class="h1">Shop by category</div>
+        <div class="view-all"><span>View all products</span><span>›</span></div>
+        <div class="chip">Opens native product grid (API)</div>
+        <div class="grid" id="shop-cats"></div>
+      </div>
+      <div class="tabbar chrome" data-active="shop"></div>
+    </div>
+
+    <!-- Native product grid -->
+    <div class="screen" id="grid">
+      <div class="nav-inline chrome"><span class="back">‹</span>Pushchairs & Travel</div>
+      <div class="scroll">
+        <div class="scroll-hint">↕ scroll · infinite load</div>
+        <div class="chip">Native grid · tap → product WebView</div>
+        <div class="grid" id="products"></div>
+        <div class="sub" style="text-align:center;padding:8px 0 18px">Showing 6 of 24</div>
+      </div>
+      <div class="tabbar chrome" data-active="shop"></div>
+    </div>
+
+    <!-- Product WebView + toast -->
+    <div class="screen" id="product">
+      <div class="webview-bar chrome">
+        <span class="toolbar-right"><span>‹</span> <span>›</span></span>
+        <span style="flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">NILONI Pushchair</span>
+        <span class="toolbar-right"><span style="color:#e53935">♥</span> ⋯</span>
+      </div>
+      <div class="progress chrome"><span style="width:100%"></span></div>
+      <div class="webview-body">
+        <p>Product page WebView<br><strong>/products/…</strong></p>
+        <p>Heart saves to device · syncs to account when signed in</p>
+        <div style="width:100%;max-width:240px;height:140px;margin:16px auto;border-radius:12px;background:linear-gradient(135deg,#d7efe7,#f2f7f5);"></div>
+        <p>Add to bag on the website → green toast in app</p>
+        <p style="height:140px;color:#ccc">↓ website content scrolls</p>
+      </div>
+      <div class="toast">
+        <span>✓</span>
+        <div>
+          <div>Added to bag</div>
+          <div class="sub">NILONI Baby Pushchair – Grey</div>
+        </div>
+      </div>
+      <div class="tabbar chrome" data-active="shop"></div>
+    </div>
+
+    <!-- Wishlist empty -->
+    <div class="screen" id="wishlist-empty">
+      <div class="nav-title chrome">Wishlist</div>
+      <div class="empty">
+        <div style="font-size:2rem">♡</div>
+        <div style="font-weight:700;color:var(--text)">No saved items</div>
+        <div>Open a product page, then tap the heart to save it on this device. Sign in to sync with the website.</div>
+        <button class="cta" type="button">Browse Shop</button>
+        <button class="ghost" type="button">Sign in to sync</button>
+      </div>
+      <div class="tabbar chrome" data-active="wishlist"></div>
+    </div>
+
+    <!-- Wishlist synced -->
+    <div class="screen" id="wishlist">
+      <div class="chrome" style="display:flex;justify-content:space-between;align-items:center;padding-right:14px">
+        <div class="nav-title" style="padding-bottom:4px">Wishlist</div>
+        <div style="color:var(--accent-deep);font-size:0.9rem">⇅ Sort</div>
+      </div>
+      <div class="scroll" id="wishlist-rows">
+        <div class="scroll-hint">↕ scroll wishlist</div>
+        <div class="chip">Synced with your Cuberro account</div>
+      </div>
+      <div class="tabbar chrome" data-active="wishlist"></div>
+    </div>
+
+    <!-- Orders -->
+    <div class="screen" id="orders">
+      <div class="nav-title chrome">Orders</div>
+      <div class="scroll">
+        <div class="scroll-hint">↕ scroll orders</div>
+        <div class="chip">Native list · requires sign-in</div>
+        <div class="order-row">
+          <div class="top"><span>Order #1042</span><span class="amt">£189.00</span></div>
+          <div class="sub">Placed 2 Nov 2026 · 2 items</div>
+          <span class="status">Shipped</span>
+        </div>
+        <div class="order-row">
+          <div class="top"><span>Order #1018</span><span class="amt">£64.50</span></div>
+          <div class="sub">Placed 18 Oct 2026 · 1 item</div>
+          <span class="status">Delivered</span>
+        </div>
+        <div class="order-row">
+          <div class="top"><span>Order #0991</span><span class="amt">£29.00</span></div>
+          <div class="sub">Placed 3 Sep 2026 · 1 item</div>
+          <span class="status">Delivered</span>
+        </div>
+      </div>
+      <div class="tabbar chrome" data-active="orders"></div>
+    </div>
+
+    <!-- Login sheet -->
+    <div class="screen" id="login">
+      <div class="sheet-chrome chrome">
+        <span style="color:var(--accent-deep);font-weight:600">Close</span>
+        <span>Sign in</span>
+        <span style="width:40px"></span>
+      </div>
+      <div class="scroll">
+        <p class="sub" style="margin:8px 2px 0">Use the same email and password as cuberro.com.</p>
+        <div class="form">
+          <label>Email</label>
+          <input type="email" placeholder="you@email.com" value="" readonly />
+          <label>Password</label>
+          <input type="password" placeholder="••••••••" value="" readonly />
+          <button class="cta" type="button" style="margin-top:16px">Sign in</button>
+        </div>
+        <p class="sub" style="margin-top:14px">On success: JWT saved · local wishlist merges into account · Orders unlock.</p>
+      </div>
+    </div>
+
+    <!-- Account signed out -->
+    <div class="screen" id="account">
+      <div class="nav-title chrome">Account</div>
+      <div class="scroll">
+        <div class="scroll-hint">↕ scroll account</div>
+        <div style="margin-bottom:8px">
+          <div style="font-size:1.15rem;font-weight:700">Cuberro</div>
+          <div class="sub">Sign in to view your orders and account details.</div>
+        </div>
+        <div class="list-section">Account</div>
+        <div class="link"><span class="ico">👤</span><div>Sign in<div class="sub">Use your cuberro.com email and password</div></div></div>
+        <div class="link"><span class="ico">＋</span><div>Create account</div></div>
+        <div class="list-section">Support</div>
+        <div class="link"><span class="ico">✉</span><div>Contact support</div></div>
+        <div class="link"><span class="ico">?</span><div>Help & FAQ</div></div>
+        <div class="link"><span class="ico">📦</span><div>Delivery & returns</div></div>
+        <div class="link"><span class="ico">📅</span><div>Book nursery styling<div class="sub">Virtual 1:1 advisory</div></div></div>
+        <div class="link danger"><span class="ico">🗑</span><div>Delete account<div class="sub">Request removal of your Cuberro account</div></div></div>
+        <div class="sub" style="margin:10px 4px">Wishlist stays on this device until you sign in — then it syncs with the website.</div>
+        <div class="list-section">App</div>
+        <div class="link"><span class="ico">ⓘ</span><div>Build<div class="sub">Version 1.0 (5)</div></div></div>
+        <div class="link"><span class="ico">↺</span><div style="color:var(--accent-deep)">Replay onboarding</div></div>
+      </div>
+      <div class="tabbar chrome" data-active="account"></div>
+    </div>
+
+    <!-- Account signed in -->
+    <div class="screen" id="account-in">
+      <div class="nav-title chrome">Account</div>
+      <div class="scroll">
+        <div class="scroll-hint">↕ scroll account</div>
+        <div style="margin-bottom:8px">
+          <div style="font-size:1.15rem;font-weight:700">Cuberro</div>
+          <div style="font-size:0.9rem;font-weight:650;color:var(--accent-deep)">Alex Parent</div>
+          <div class="sub">alex@email.com</div>
+        </div>
+        <div class="list-section">Account</div>
+        <div class="link" data-go="orders"><span class="ico">📦</span><div>Orders</div><span class="chev">›</span></div>
+        <div class="link" data-go="myaccount-loading"><span class="ico">☰</span><div>My account<span class="new-flag">NATIVE</span><div class="sub">Profile, addresses, and more</div></div><span class="chev">›</span></div>
+        <div class="link danger"><span class="ico">⎋</span><div>Sign out</div></div>
+        <div class="list-section">Support</div>
+        <div class="link"><span class="ico">✉</span><div>Contact support</div></div>
+        <div class="link"><span class="ico">?</span><div>Help & FAQ</div></div>
+        <div class="link"><span class="ico">📦</span><div>Delivery & returns</div></div>
+        <div class="link danger"><span class="ico">🗑</span><div>Delete account</div></div>
+        <div class="sub" style="margin:10px 4px">Wishlist syncs with your Cuberro account while signed in.</div>
+        <div class="list-section">App</div>
+        <div class="link"><span class="ico">ⓘ</span><div>Build<div class="sub">Version 1.0 (5)</div></div></div>
+        <div class="link"><span class="ico">↺</span><div style="color:var(--accent-deep)">Replay onboarding</div></div>
+      </div>
+      <div class="tabbar chrome" data-active="account"></div>
+    </div>
+
+    <!-- My account (native) · loading -->
+    <div class="screen" id="myaccount-loading">
+      <div class="nav-inline chrome"><span class="back" data-go="account-in">‹ Account</span>My account</div>
+      <div class="empty">
+        <div class="spinner"></div>
+        <div>Loading your account…</div>
+        <div class="sub">GET /users/me (preview opens the loaded screen in a moment)</div>
+      </div>
+      <div class="tabbar chrome" data-active="account"></div>
+    </div>
+
+    <!-- My account (native) · loaded -->
+    <div class="screen" id="myaccount">
+      <div class="nav-inline chrome">
+        <span class="back" data-go="account-in">‹ Account</span>My account
+        <span data-go="myaccount-edit" style="position:absolute;right:14px;color:var(--accent-deep);font-size:0.9rem">Edit</span>
+      </div>
+      <div class="scroll">
+        <div class="scroll-hint">↕ scroll · pull to refresh</div>
+        <div class="profile-card">
+          <div class="avatar">AP</div>
+          <div style="min-width:0">
+            <div style="font-weight:700">Alex Parent</div>
+            <div class="sub" style="font-size:0.8rem">alex@email.com</div>
+          </div>
+        </div>
+
+        <div class="list-section">Details</div>
+        <div class="kv">
+          <div><span>Name</span><span class="v">Alex Parent</span></div>
+          <div><span>Email</span><span class="v">alex@email.com</span></div>
+          <div><span>Phone</span><span class="v">+44 7700 900123</span></div>
+          <div class="action" data-go="myaccount-edit">✎&nbsp; Edit details</div>
+        </div>
+
+        <div class="list-section">Shopping</div>
+        <div class="link" data-go="orders"><span class="ico">📦</span><div>Orders</div><span class="chev">›</span></div>
+        <div class="link" data-go="wishlist"><span class="ico">♡</span><div>Wishlist</div></div>
+
+        <div class="list-section">More</div>
+        <div class="link" data-go="web-addresses"><span class="ico">📍</span><div>Addresses<div class="sub">Delivery and billing addresses</div></div><span class="chev">›</span></div>
+        <div class="link" data-go="web-addresses"><span class="ico">💳</span><div>Payment methods<div class="sub">Saved cards</div></div><span class="chev">›</span></div>
+        <div class="link" data-go="web-addresses"><span class="ico">🔒</span><div>Profile &amp; password<div class="sub">Change your password and preferences</div></div><span class="chev">›</span></div>
+        <div class="link" data-go="web-addresses"><span class="ico">🎁</span><div>My baby list<div class="sub">Your registry on cuberro.com</div></div><span class="chev">›</span></div>
+        <div class="sub" style="margin:6px 4px 0">These sections open cuberro.com, already signed in.</div>
+      </div>
+      <div class="tabbar chrome" data-active="account"></div>
+    </div>
+
+    <!-- My account (native) · error -->
+    <div class="screen" id="myaccount-error">
+      <div class="nav-inline chrome"><span class="back" data-go="account-in">‹ Account</span>My account</div>
+      <div class="error-box">
+        <div style="font-size:1.8rem">⚠︎</div>
+        <div style="font-weight:700">Couldn’t load your account</div>
+        <div class="sub" style="font-size:0.8rem">The network connection was lost.</div>
+        <button class="cta" type="button" style="width:auto;padding:10px 22px;background:var(--accent-deep)" data-go="myaccount-loading">Retry</button>
+      </div>
+      <div class="tabbar chrome" data-active="account"></div>
+    </div>
+
+    <!-- Edit details sheet -->
+    <div class="screen" id="myaccount-edit">
+      <div class="sheet-chrome chrome">
+        <span style="color:var(--accent-deep);font-weight:600" data-go="myaccount">Cancel</span>
+        <span>Edit details</span>
+        <span style="color:var(--accent-deep);font-weight:700" data-go="myaccount">Save</span>
+      </div>
+      <div class="scroll">
+        <div class="form">
+          <label>Full name</label>
+          <input type="text" value="Alex Parent" />
+          <label>Phone</label>
+          <input type="tel" value="+44 7700 900123" />
+        </div>
+        <p class="sub" style="margin:10px 4px">Your email is used to sign in and can’t be changed here.</p>
+        <p class="sub" style="margin:4px">Save → PATCH /users/me</p>
+      </div>
+    </div>
+
+    <!-- Web view: account section, signed in via shared session -->
+    <div class="screen" id="web-addresses">
+      <div class="webview-bar chrome">
+        <span class="toolbar-right"><span data-go="myaccount">‹</span> <span style="opacity:.35">›</span></span>
+        <span style="flex:1;text-align:center">Addresses</span>
+        <span class="toolbar-right">⋯</span>
+      </div>
+      <div class="progress chrome"><span style="width:100%"></span></div>
+      <div class="webview-body">
+        <div class="site">
+          <div class="site-utility"><span>GB · £</span><span>Free UK delivery over £50</span><span>Contact</span></div>
+          <div class="chip">✓ Signed in automatically (app session shared)</div>
+          <h3>My addresses</h3>
+          <div class="site-card"><strong>Home</strong> · Default<br>12 Rose Lane<br>London, SW1A 1AA</div>
+          <div class="site-card"><strong>Work</strong><br>5 Market Street<br>Manchester, M1 1AE</div>
+          <div class="site-card" style="text-align:center;color:#2d826c">＋ Add address</div>
+          <p class="sub" style="margin-top:12px">Before: this page bounced to the website login (the App Review bug).</p>
+        </div>
+      </div>
+      <div class="tabbar chrome" data-active="account"></div>
+    </div>
+
+    <!-- Web view: website chrome with Google Play removed -->
+    <div class="screen" id="web-footer">
+      <div class="webview-bar chrome">
+        <span class="toolbar-right"><span>‹</span> <span style="opacity:.35">›</span></span>
+        <span style="flex:1;text-align:center">Cuberro</span>
+        <span class="toolbar-right">⋯</span>
+      </div>
+      <div class="progress chrome"><span style="width:100%"></span></div>
+      <div class="webview-body" id="web-footer-body">
+        <div class="site">
+          <div class="site-utility">
+            <span>GB · £</span><span>Free UK delivery over £50</span>
+            <span><span class="removed">▶ Google Play&nbsp;</span>Contact</span>
+          </div>
+          <h3>Pushchairs &amp; Travel</h3>
+          <div class="site-card">Website content…</div>
+          <p style="height:60px;color:#ccc;text-align:center">↓ scroll to footer</p>
+          <div class="site-footer">
+            <div class="removed block">
+              <div class="label">Download Our App</div>
+              <span class="store-badge">▦ QR</span><span class="store-badge"> App Store</span><span class="store-badge">▶ Google Play</span>
+              <div style="height:10px"></div>
+            </div>
+            <div class="label">Trust and certifications</div>
+            <div>CE · UKCA</div>
+            <div style="margin-top:10px">© Cuberro Ltd. · Privacy · Terms</div>
+          </div>
+        </div>
+        <button class="toggle-removed" type="button" id="toggle-removed">Show what the app hides</button>
+      </div>
+      <div class="tabbar chrome" data-active="shop"></div>
+    </div>
+  </div>
+
+  <script>
+    const cats = [
+      ["Pushchairs & Travel", "https://cuberro.com/shop-tiles/pushchairs.webp"],
+      ["Nursery Furniture", "https://cuberro.com/shop-tiles/nursery.webp"],
+      ["Feeding & Weaning", "https://cuberro.com/shop-tiles/feeding.webp"],
+      ["Car Seats", "https://cuberro.com/shop-tiles/car-seats.webp"],
+      ["Bath & Baby Care", "https://cuberro.com/shop-tiles/bath.webp"],
+      ["Clothing", "https://cuberro.com/shop-tiles/clothing.webp"],
+      ["Toys", "https://cuberro.com/shop-tiles/toys.webp"],
+      ["Gifting", "https://cuberro.com/shop-tiles/gifting.webp"],
+      ["Nursery Interiors", "https://cuberro.com/shop-tiles/nursery-interiors.webp"],
+    ];
+
+    function tileHTML(list, limit) {
+      return list.slice(0, limit || list.length).map(([t, src]) => `
+        <div class="tile">
+          <img src="${src}" alt="" />
+          <div class="label">${t}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("home-cats").innerHTML = tileHTML(cats, 6);
+    document.getElementById("shop-cats").innerHTML = tileHTML(cats);
+
+    const products = [
+      ["NILONI Pushchair", "£149.00", cats[0][1]],
+      ["Travel System Bundle", "£289.00", cats[0][1]],
+      ["Compact Stroller", "£119.00", cats[0][1]],
+      ["Rain Cover Set", "£24.00", cats[0][1]],
+      ["Footmuff", "£39.00", cats[0][1]],
+      ["Adapter Clips", "£18.00", cats[0][1]],
+    ];
+    document.getElementById("products").innerHTML = products.map(([name, price, src]) => `
+      <div class="tile product-card">
+        <img src="${src}" alt="" />
+        <div class="label">${name}</div>
+        <div class="price">${price}</div>
+      </div>
+    `).join("");
+
+    const wishlistItems = [
+      ["NILONI Baby Pushchair – Grey", "£149.00", cats[0][1], "cloud"],
+      ["3-in-1 Convertible Cot Bed", "Price unavailable", cats[1][1], "cloud"],
+      ["3-in-1 Baby High Chair", "£69.02", cats[2][1], "cloud"],
+      ["Foldable Baby Bath Tub", "£29.00", cats[4][1], "cloud"],
+    ];
+    document.getElementById("wishlist-rows").insertAdjacentHTML("beforeend", wishlistItems.map(([name, price, src, sync]) => `
+      <div class="row">
+        <img class="thumb" src="${src}" alt="" />
+        <div>
+          <div class="name">${name}</div>
+          <div class="price">${price}</div>
+          <div class="meta">${sync === "cloud" ? "Synced · swipe to remove" : "Local only"}</div>
+        </div>
+      </div>
+    `).join(""));
+
+    const tabLabels = [
+      ["home", "⌂", "Home"],
+      ["shop", "👜", "Shop"],
+      ["wishlist", "♡", "Wishlist"],
+      ["orders", "📦", "Orders"],
+      ["account", "👤", "Account"],
+    ];
+    document.querySelectorAll(".tabbar[data-active]").forEach(bar => {
+      const active = bar.dataset.active;
+      bar.innerHTML = tabLabels.map(([id, icon, label]) => {
+        const badge = id === "wishlist" && active === "wishlist" ? '<span class="badge">4</span>' : "";
+        return `<div class="tab${id === active ? " active" : ""}"><strong>${icon}${badge}</strong>${label}</div>`;
+      }).join("");
+    });
+
+    let loadingTimer = null;
+    function show(id) {
+      clearTimeout(loadingTimer);
+      document.querySelectorAll(".screen-switch button").forEach(b => {
+        b.classList.toggle("active", b.dataset.screen === id);
+      });
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const screen = document.getElementById(id);
+      if (!screen) return;
+      screen.classList.add("active");
+      screen.querySelectorAll(".scroll, .webview-body, .empty, .error-box").forEach(el => {
+        el.scrollTop = 0;
+      });
+      // Simulate /users/me finishing.
+      if (id === "myaccount-loading") {
+        loadingTimer = setTimeout(() => show("myaccount"), 1200);
+      }
+    }
+
+    document.querySelectorAll(".screen-switch button").forEach(btn => {
+      btn.addEventListener("click", () => show(btn.dataset.screen));
+    });
+    document.querySelectorAll("[data-go]").forEach(el => {
+      el.addEventListener("click", () => show(el.dataset.go));
+    });
+
+    document.getElementById("toggle-removed").addEventListener("click", e => {
+      const body = document.getElementById("web-footer-body");
+      const on = body.classList.toggle("show-removed");
+      e.target.textContent = on ? "Hide removed items (as in app)" : "Show what the app hides";
+    });
+  </script>
+</body>
+</html>
