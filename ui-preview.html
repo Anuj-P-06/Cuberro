@@ -62,8 +62,25 @@
       background: var(--teal); border-color: var(--teal); color: #fff;
     }
 
+    .device-switch {
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+      margin-bottom: 12px; flex-shrink: 0;
+    }
+    .device-switch button {
+      border: 1px solid #303735; background: #1d2220; color: #b9c5c0;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer; font-size: 0.68rem;
+      font-family: var(--font-ui);
+    }
+    .device-switch button.active { background: #fff; color: #171918; border-color: #fff; font-weight: 600; }
+    .phone.tablet .grid { grid-template-columns: repeat(3, 1fr); }
+    .phone.tablet .scroll > *:not(.hero):not(.cream-section):not(.trust):not(.tp):not(.grid) {
+      max-width: 640px; margin-left: auto; margin-right: auto;
+    }
+
     .phone {
       width: 332px;
+      max-width: calc(100vw - 32px);
+      transition: width .2s ease;
       height: min(700px, calc(100vh - 165px));
       min-height: 560px;
       border-radius: 38px;
@@ -558,7 +575,14 @@
     <button data-screen="web-footer">Web · Google Play hidden</button>
   </div>
 
-  <div class="phone">
+  <div class="device-switch" id="device-switch">
+    <button type="button" data-w="320">iPhone SE (320px)</button>
+    <button type="button" class="active" data-w="393">iPhone 17 Pro (393px)</button>
+    <button type="button" data-w="430">iPhone 17 Pro Max (430px)</button>
+    <button type="button" data-w="768" data-tablet="1">iPad Air (768px)</button>
+  </div>
+
+  <div class="phone" id="phone-frame" style="width:393px">
     <div class="notch chrome">9:41</div>
 
     <!-- 1. Onboarding -->
@@ -1150,6 +1174,17 @@
       const show = pw.type === "password";
       pw.type = show ? "text" : "password";
       e.target.textContent = show ? "Hide" : "Show";
+    });
+
+    // Device-size tester (iPhone SE → iPad Air)
+    document.querySelectorAll("#device-switch button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#device-switch button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const frame = document.getElementById("phone-frame");
+        frame.style.width = btn.dataset.w + "px";
+        frame.classList.toggle("tablet", btn.dataset.tablet === "1");
+      });
     });
   </script>
 </body>

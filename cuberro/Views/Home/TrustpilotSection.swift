@@ -13,21 +13,23 @@ struct TrustpilotSection: View {
     var body: some View {
         VStack(spacing: 0) {
             Link(destination: profileURL) {
-                HStack(spacing: 14) {
-                    VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 2) {
                             ForEach(0..<5, id: \.self) { _ in
-                                TrustpilotStarBox(size: 22)
+                                TrustpilotStarBox(size: 18)
                             }
                         }
 
-                        HStack(spacing: 6) {
-                            TrustpilotStarBox(size: 16)
+                        HStack(spacing: 5) {
+                            TrustpilotStarBox(size: 14)
                             Text("Trustpilot")
-                                .font(.system(size: 16, weight: .medium))
+                                .font(CuberroTheme.ui(14, weight: .medium))
                                 .foregroundStyle(CuberroTheme.textPrimary)
+                                .lineLimit(1)
                         }
                     }
+                    .fixedSize(horizontal: true, vertical: false)
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text("See our reviews")

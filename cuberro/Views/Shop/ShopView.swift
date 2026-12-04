@@ -13,8 +13,13 @@ struct ShopView: View {
     @State private var imageRefreshToken = UUID()
 
     private var columns: [GridItem] {
-        let count = sizeClass == .regular ? 3 : 2
-        return Array(repeating: GridItem(.flexible(), spacing: 12), count: count)
+        if sizeClass == .regular {
+            return [GridItem(.adaptive(minimum: 200, maximum: 280), spacing: 14)]
+        }
+        return [
+            GridItem(.flexible(), spacing: 12),
+            GridItem(.flexible(), spacing: 12),
+        ]
     }
 
     var body: some View {

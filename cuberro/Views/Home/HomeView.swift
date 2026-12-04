@@ -11,8 +11,13 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var columns: [GridItem] {
-        let count = sizeClass == .regular ? 3 : 2
-        return Array(repeating: GridItem(.flexible(), spacing: 12), count: count)
+        if sizeClass == .regular {
+            return [GridItem(.adaptive(minimum: 200, maximum: 280), spacing: 14)]
+        }
+        return [
+            GridItem(.flexible(), spacing: 12),
+            GridItem(.flexible(), spacing: 12),
+        ]
     }
 
     var body: some View {
@@ -33,6 +38,8 @@ struct HomeView: View {
                                 Text("Shop by category")
                                     .font(CuberroTheme.ui(22, weight: .medium))
                                     .foregroundStyle(CuberroTheme.textPrimary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
 
                                 Spacer(minLength: 8)
 
@@ -49,6 +56,7 @@ struct HomeView: View {
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 7)
                                     .background(CuberroTheme.charcoal, in: Capsule())
+                                    .fixedSize(horizontal: true, vertical: false)
                                 }
                             }
                         }

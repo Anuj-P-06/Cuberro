@@ -220,8 +220,12 @@ struct AccountView: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: 10) {
-                        Button("Sign in") {
+                        Button {
                             showLogin = true
+                        } label: {
+                            Text("Sign in")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                         }
                         .buttonStyle(CuberroPrimaryButtonStyle(background: CuberroTheme.accentDeep, uppercase: false))
 
@@ -234,9 +238,12 @@ struct AccountView: View {
                         } label: {
                             Text("Create account")
                                 .font(CuberroTheme.ui(13, weight: .semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(CuberroTheme.textPrimary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
+                                .padding(.horizontal, 8)
                                 .background(Color.white)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous)
