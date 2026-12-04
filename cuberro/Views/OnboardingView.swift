@@ -14,12 +14,11 @@ struct OnboardingView: View {
         ZStack {
             LinearGradient(
                 colors: [
-                    CuberroTheme.background,
+                    CuberroTheme.cream,
                     Color.white,
-                    CuberroTheme.accent.opacity(0.18)
                 ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+                startPoint: .top,
+                endPoint: .bottom
             )
             .ignoresSafeArea()
 
@@ -30,7 +29,9 @@ struct OnboardingView: View {
                         Button("Skip") {
                             onFinished()
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(CuberroTheme.ui(12, weight: .medium))
+                        .tracking(1.0)
+                        .textCase(.uppercase)
                         .foregroundStyle(CuberroTheme.textSecondary)
                         .padding(.trailing, 20)
                         .padding(.top, 8)
@@ -41,82 +42,103 @@ struct OnboardingView: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         Text("Cuberro")
-                            .font(.system(size: 42, weight: .semibold, design: .serif))
+                            .font(CuberroTheme.serif(38))
                             .foregroundStyle(CuberroTheme.textPrimary)
+                            .padding(.top, 16)
+                            .padding(.bottom, 6)
+
+                        Text("SMART PARENTING, BETTER LIVING")
+                            .font(CuberroTheme.ui(11, weight: .medium))
+                            .italic()
+                            .tracking(1.4)
+                            .foregroundStyle(CuberroTheme.terracotta)
                             .padding(.bottom, 8)
-                            .padding(.top, 12)
 
                         TabView(selection: $page) {
                             onboardingPage(
                                 title: "Made for every little milestone",
                                 subtitle: "Thoughtfully chosen essentials for your baby’s everyday adventures.",
-                                systemImage: "heart.text.square"
+                                systemImage: "heart"
                             )
                             .tag(0)
 
                             onboardingPage(
                                 title: "Shop, save, come back anytime",
-                                subtitle: "Browse categories, keep a local wishlist on this device, and manage your account.",
+                                subtitle: "Browse categories, sync your wishlist with cuberro.com, and track your orders.",
                                 systemImage: "bag"
                             )
                             .tag(1)
                         }
-                        .tabViewStyle(.page(indexDisplayMode: .always))
-                        .frame(minHeight: 320)
+                        #if os(iOS)
+                        .tabViewStyle(.page(indexDisplayMode: .never))
+                        #endif
+                        .frame(minHeight: 300)
                         .animation(.easeInOut(duration: 0.25), value: page)
+
+                        HStack(spacing: 6) {
+                            ForEach(0..<2, id: \.self) { index in
+                                Capsule()
+                                    .fill(page == index ? CuberroTheme.charcoal : CuberroTheme.creamBorder)
+                                    .frame(width: page == index ? 20 : 6, height: 6)
+                            }
+                        }
+                        .padding(.top, 4)
                     }
+                    .frame(maxWidth: 460)
+                    .frame(maxWidth: .infinity)
                 }
 
-                Button {
-                    if page < 1 {
-                        withAnimation(.easeInOut(duration: 0.25)) { page = 1 }
+                VStack(spacing: 10) {
+                    Button {
+                        if page < 1 {
+                            withAnimation(.easeInOut(duration: 0.25)) { page = 1 }
+                        } else {
+                            onFinished()
+                        }
+                    } label: {
+                        Text(page < 1 ? "Continue" : "Get started")
+                    }
+                    .buttonStyle(CuberroPrimaryButtonStyle())
+
+                    if page > 0 {
+                        Button("Back") {
+                            withAnimation(.easeInOut(duration: 0.25)) { page = 0 }
+                        }
+                        .font(CuberroTheme.ui(13, weight: .medium))
+                        .foregroundStyle(CuberroTheme.textSecondary)
+                        .padding(.top, 2)
                     } else {
-                        onFinished()
+                        Color.clear.frame(height: 22)
                     }
-                } label: {
-                    Text(page < 1 ? "Continue" : "Get started")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(CuberroTheme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .foregroundStyle(.white)
                 }
+                .frame(maxWidth: 460)
                 .padding(.horizontal, 24)
-
-                if page > 0 {
-                    Button("Back") {
-                        withAnimation(.easeInOut(duration: 0.25)) { page = 0 }
-                    }
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(CuberroTheme.textSecondary)
-                    .padding(.top, 12)
-                    .padding(.bottom, 28)
-                } else {
-                    Color.clear.frame(height: 40)
-                }
+                .padding(.bottom, 24)
             }
         }
     }
 
     private func onboardingPage(title: String, subtitle: String, systemImage: String) -> some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 18) {
             Image(systemName: systemImage)
-                .font(.system(size: 56, weight: .light))
+                .font(.system(size: 38, weight: .light))
                 .foregroundStyle(CuberroTheme.accentDeep)
-                .frame(width: 104, height: 104)
-                .background(CuberroTheme.accent.opacity(0.15), in: Circle())
+                .frame(width: 88, height: 88)
+                .background(Color.white, in: Circle())
+                .overlay(Circle().strokeBorder(CuberroTheme.creamBorder, lineWidth: 1))
 
             Text(title)
-                .font(.title2.weight(.semibold))
+                .font(CuberroTheme.serif(24, italic: true))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(CuberroTheme.textPrimary)
-                .padding(.horizontal, 28)
+                .padding(.horizontal, 24)
 
             Text(subtitle)
-                .font(.body)
+                .font(CuberroTheme.ui(15))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(CuberroTheme.textSecondary)
-                .padding(.horizontal, 36)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 30)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)

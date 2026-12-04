@@ -34,131 +34,134 @@ struct AccountView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Cuberro")
-                            .font(.title2.weight(.bold))
-                            .foregroundStyle(CuberroTheme.textPrimary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    headerBanner
 
-                        if auth.isAuthenticated {
-                            Text(auth.user?.displayName ?? "Signed in")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(CuberroTheme.accentDeep)
-                            if let email = auth.user?.email, !email.isEmpty {
-                                Text(email)
-                                    .font(.caption)
-                                    .foregroundStyle(CuberroTheme.textSecondary)
-                            }
-                        } else {
-                            Text("Sign in to view your orders and account details.")
-                                .font(.subheadline)
-                                .foregroundStyle(CuberroTheme.textSecondary)
-                        }
-                    }
-                    .padding(.vertical, 6)
-                    .listRowBackground(CuberroTheme.background)
-                }
-
-                Section("Account") {
                     if auth.isAuthenticated {
-                        NavigationLink {
-                            OrdersView()
-                        } label: {
-                            Label("Orders", systemImage: "shippingbox")
-                        }
+                        VStack(alignment: .leading, spacing: 8) {
+                            CuberroSectionKicker(text: "Account")
+                            CuberroCard {
+                                VStack(spacing: 0) {
+                                    NavigationLink {
+                                        OrdersView()
+                                    } label: {
+                                        editorialRow(title: "Orders", subtitle: nil, systemImage: "shippingbox")
+                                    }
+                                    .buttonStyle(.plain)
 
-                        NavigationLink {
-                            MyAccountView()
-                        } label: {
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("My account")
-                                    Text("Profile, addresses, and more")
-                                        .font(.caption)
-                                        .foregroundStyle(CuberroTheme.textSecondary)
+                                    CuberroDivider()
+
+                                    NavigationLink {
+                                        MyAccountView()
+                                    } label: {
+                                        editorialRow(
+                                            title: "My account",
+                                            subtitle: "Profile, addresses, and more",
+                                            systemImage: "person.text.rectangle"
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    CuberroDivider()
+
+                                    Button {
+                                        Task { await auth.logout() }
+                                    } label: {
+                                        editorialRow(
+                                            title: "Sign out",
+                                            subtitle: nil,
+                                            systemImage: "rectangle.portrait.and.arrow.right",
+                                            isDestructive: true,
+                                            showChevron: false
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
                                 }
-                            } icon: {
-                                Image(systemName: "person.text.rectangle")
-                                    .foregroundStyle(CuberroTheme.accentDeep)
                             }
-                        }
-
-                        Button("Sign out", role: .destructive) {
-                            Task { await auth.logout() }
-                        }
-                    } else {
-                        Button {
-                            showLogin = true
-                        } label: {
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Sign in")
-                                    Text("Use your cuberro.com email and password")
-                                        .font(.caption)
-                                        .foregroundStyle(CuberroTheme.textSecondary)
-                                }
-                            } icon: {
-                                Image(systemName: "person.crop.circle")
-                                    .foregroundStyle(CuberroTheme.accentDeep)
-                            }
-                        }
-
-                        NavigationLink {
-                            InAppWebView(
-                                url: URL(string: "/account/register", relativeTo: CuberroTheme.baseURL)!.absoluteURL,
-                                allowsWishlistSaving: false,
-                                title: "Create account"
-                            )
-                        } label: {
-                            Label("Create account", systemImage: "person.badge.plus")
                         }
                     }
-                }
 
-                Section("Support") {
-                    ForEach(supportLinks) { item in
-                        NavigationLink(value: item) {
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.title)
-                                    if let subtitle = item.subtitle {
-                                        Text(subtitle)
-                                            .font(.caption)
-                                            .foregroundStyle(CuberroTheme.textSecondary)
+                    VStack(alignment: .leading, spacing: 8) {
+                        CuberroSectionKicker(text: "Support")
+                        CuberroCard {
+                            VStack(spacing: 0) {
+                                ForEach(Array(supportLinks.enumerated()), id: \.element.id) { index, item in
+                                    NavigationLink(value: item) {
+                                        editorialRow(
+                                            title: item.title,
+                                            subtitle: item.subtitle,
+                                            systemImage: item.systemImage,
+                                            isDestructive: item.path.contains("delete")
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    if index < supportLinks.count - 1 {
+                                        CuberroDivider()
                                     }
                                 }
-                            } icon: {
-                                Image(systemName: item.systemImage)
-                                    .foregroundStyle(item.path.contains("delete") ? Color.red : CuberroTheme.accentDeep)
                             }
                         }
-                        .foregroundStyle(item.path.contains("delete") ? Color.red : CuberroTheme.textPrimary)
                     }
-                }
 
-                Section {
                     Text(
                         auth.isAuthenticated
                             ? "Wishlist syncs with your Cuberro account while signed in."
-                            : "Wishlist stays on this device until you sign in — then it syncs with the website."
+                            : "Wishlist stays on this device until you sign in — then it syncs with cuberro.com."
                     )
-                        .font(.footnote)
-                        .foregroundStyle(CuberroTheme.textSecondary)
-                }
+                    .font(CuberroTheme.ui(12))
+                    .foregroundStyle(CuberroTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 2)
 
-                Section("App") {
-                    LabeledContent("Build", value: CuberroTheme.appVersionString)
+                    VStack(alignment: .leading, spacing: 8) {
+                        CuberroSectionKicker(text: "App")
+                        CuberroCard {
+                            VStack(spacing: 0) {
+                                HStack {
+                                    Text("Build")
+                                        .font(CuberroTheme.ui(14))
+                                        .foregroundStyle(CuberroTheme.textPrimary)
+                                    Spacer()
+                                    Text(CuberroTheme.appVersionString)
+                                        .font(CuberroTheme.ui(13))
+                                        .foregroundStyle(CuberroTheme.textSecondary)
+                                }
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 13)
 
-                    Button("Replay onboarding") {
-                        onboarding.reset()
+                                CuberroDivider()
+
+                                Button {
+                                    onboarding.reset()
+                                } label: {
+                                    HStack {
+                                        Text("Replay onboarding")
+                                            .font(CuberroTheme.ui(14, weight: .medium))
+                                            .foregroundStyle(CuberroTheme.accentDeep)
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(CuberroTheme.textMuted)
+                                    }
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 13)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                     }
-                    .foregroundStyle(CuberroTheme.accentDeep)
                 }
+                .frame(maxWidth: CuberroTheme.readableMaxWidth)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 16)
+                .frame(maxWidth: .infinity)
             }
-            .scrollContentBackground(.hidden)
             .background(CuberroTheme.background.ignoresSafeArea())
             .navigationTitle("Account")
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: LinkItem.self) { item in
                 InAppWebView(
                     url: item.url,
@@ -172,11 +175,127 @@ struct AccountView: View {
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button("Close") { showLogin = false }
+                                    .foregroundStyle(CuberroTheme.accentDeep)
                             }
                         }
                 }
+                .preferredColorScheme(.light)
             }
         }
+    }
+
+    private var headerBanner: some View {
+        CuberroCard(background: CuberroTheme.cream, borderColor: CuberroTheme.creamBorder) {
+            if auth.isAuthenticated {
+                HStack(spacing: 14) {
+                    Text(initials)
+                        .font(CuberroTheme.ui(16, weight: .medium))
+                        .foregroundStyle(.white)
+                        .frame(width: 48, height: 48)
+                        .background(CuberroTheme.charcoal, in: Circle())
+                        .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(auth.user?.displayName ?? "Signed in")
+                            .font(CuberroTheme.ui(16, weight: .semibold))
+                            .foregroundStyle(CuberroTheme.textPrimary)
+                        if let email = auth.user?.email, !email.isEmpty {
+                            Text(email)
+                                .font(CuberroTheme.ui(13))
+                                .foregroundStyle(CuberroTheme.textSecondary)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(16)
+            } else {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Cuberro")
+                        .font(CuberroTheme.serif(24))
+                        .foregroundStyle(CuberroTheme.textPrimary)
+
+                    Text("Sign in to view your orders, wishlist, and account details.")
+                        .font(CuberroTheme.ui(13))
+                        .foregroundStyle(CuberroTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    HStack(spacing: 10) {
+                        Button("Sign in") {
+                            showLogin = true
+                        }
+                        .buttonStyle(CuberroPrimaryButtonStyle(background: CuberroTheme.accentDeep, uppercase: false))
+
+                        NavigationLink {
+                            InAppWebView(
+                                url: URL(string: "/account/register", relativeTo: CuberroTheme.baseURL)!.absoluteURL,
+                                allowsWishlistSaving: false,
+                                title: "Create account"
+                            )
+                        } label: {
+                            Text("Create account")
+                                .font(CuberroTheme.ui(13, weight: .semibold))
+                                .foregroundStyle(CuberroTheme.textPrimary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(Color.white)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous)
+                                        .strokeBorder(CuberroTheme.textPrimary, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(16)
+            }
+        }
+    }
+
+    private func editorialRow(
+        title: String,
+        subtitle: String?,
+        systemImage: String,
+        isDestructive: Bool = false,
+        showChevron: Bool = true
+    ) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.system(size: 15, weight: .regular))
+                .foregroundStyle(isDestructive ? CuberroTheme.danger : CuberroTheme.accentDeep)
+                .frame(width: 22, alignment: .center)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(CuberroTheme.ui(14, weight: .regular))
+                    .foregroundStyle(isDestructive ? CuberroTheme.danger : CuberroTheme.textPrimary)
+                if let subtitle, !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(CuberroTheme.ui(12))
+                        .foregroundStyle(CuberroTheme.textSecondary)
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            if showChevron {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(CuberroTheme.textMuted)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 13)
+        .contentShape(Rectangle())
+    }
+
+    private var initials: String {
+        let source = auth.user?.name?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+            ? (auth.user?.name ?? "C")
+            : (auth.user?.email ?? "C")
+        let parts = source.split(whereSeparator: { $0 == " " || $0 == "@" || $0 == "." })
+        let letters = parts.prefix(2).compactMap(\.first).map { String($0).uppercased() }
+        return letters.isEmpty ? "C" : letters.joined()
     }
 }
 

@@ -3,55 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cuberro iOS UI Preview</title>
+  <title>Cuberro iOS UI Preview — Website-Aligned Redesign</title>
   <style>
     :root {
-      --accent: #4DB395;
-      --accent-deep: #2d826c;
-      --bg: #f7fbf9;
-      --text: #1c2422;
-      --muted: #5a6662;
-      --surface: #fff;
+      --bg: #ffffff;
+      --cream: #f7f4ed;
+      --cream-soft: #f8f7f3;
+      --cream-border: #e4dfd6;
+      --surface-soft: #ebe8e2;
+      --border: #e5e5e5;
+      --text: #2f2f2f;
+      --text-dark: #3a3a3a;
+      --muted: #6c6c6c;
+      --light-muted: #9a9a9a;
+      --teal: #00666b;
+      --mint: #4db394;
+      --terracotta: #b85c38;
+      --charcoal: #222222;
+      --danger: #b42318;
+      --danger-bg: #fdecec;
       --trust-navy: #1e3a5f;
       --trust-green: #00b67a;
+      --font-ui: "Avenir Next", "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: #1a1f1e;
+      font-family: var(--font-ui);
+      background: #171918;
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 16px 48px;
+      padding: 20px 16px 44px;
       overflow-y: auto;
     }
-    h1 { color: #fff; font-size: 1.1rem; font-weight: 600; margin: 0 0 6px; flex-shrink: 0; }
+    h1 {
+      color: #fff; font-size: 1.05rem; font-weight: 500; margin: 0 0 6px;
+      letter-spacing: .04em; flex-shrink: 0;
+    }
     .note {
-      color: #9aa8a3; font-size: 0.85rem; margin-bottom: 16px;
-      text-align: center; max-width: 460px; line-height: 1.4; flex-shrink: 0;
+      color: #a6b0ac; font-size: 0.8rem; margin: 0 0 14px;
+      text-align: center; max-width: 560px; line-height: 1.45; flex-shrink: 0;
     }
     .screen-switch {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-      margin-bottom: 18px; flex-shrink: 0; max-width: 720px;
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+      margin-bottom: 16px; flex-shrink: 0; max-width: 780px;
     }
     .screen-switch button {
-      border: 0; background: #2a3331; color: #d7e4df;
-      padding: 8px 12px; border-radius: 999px; cursor: pointer; font-size: 0.75rem;
+      border: 1px solid #303735; background: #222826; color: #dce3e0;
+      padding: 7px 11px; border-radius: 3px; cursor: pointer; font-size: 0.72rem;
+      font-family: var(--font-ui); letter-spacing: .02em;
     }
-    .screen-switch button.active { background: var(--accent); color: #fff; }
+    .screen-switch button.active {
+      background: var(--teal); border-color: var(--teal); color: #fff;
+    }
 
     .phone {
-      width: 320px;
-      height: min(680px, calc(100vh - 160px));
-      min-height: 540px;
-      border-radius: 36px;
+      width: 332px;
+      height: min(700px, calc(100vh - 165px));
+      min-height: 560px;
+      border-radius: 38px;
       background: var(--bg);
-      border: 10px solid #111;
-      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+      border: 10px solid #0e0e0e;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
       overflow: hidden;
       position: relative;
       display: flex;
@@ -59,10 +77,10 @@
       flex-shrink: 0;
     }
     .notch {
-      height: 26px; display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 600; flex-shrink: 0;
+      height: 28px; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; flex-shrink: 0; background: var(--bg);
+      color: var(--text);
     }
-
     .screen {
       display: none;
       flex: 1 1 auto;
@@ -71,17 +89,32 @@
       max-height: 100%;
       overflow: hidden;
       position: relative;
+      background: var(--bg);
     }
     .screen.active { display: flex; }
-
     .chrome { flex-shrink: 0; }
-    .nav-title { padding: 6px 16px 8px; font-size: 1.3rem; font-weight: 700; }
-    .nav-inline {
-      display: flex; align-items: center; justify-content: center;
-      padding: 8px 12px; font-weight: 650; font-size: 0.95rem;
-      background: var(--bg); border-bottom: 1px solid rgba(0,0,0,.04);
+
+    /* Navigation headers */
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 16px 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      min-height: 44px;
     }
-    .nav-inline .back { position: absolute; left: 14px; color: var(--accent-deep); font-size: 0.9rem; }
+    .nav-bar .title {
+      font-size: 0.95rem; font-weight: 600; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--text);
+      margin: 0 auto;
+    }
+    .nav-bar .title.serif {
+      font-family: var(--font-serif); text-transform: none;
+      font-size: 1.15rem; font-weight: 500; letter-spacing: .02em;
+    }
+    .nav-bar .left, .nav-bar .right {
+      min-width: 54px; font-size: 0.8rem; color: var(--teal); font-weight: 500;
+    }
+    .nav-bar .right { text-align: right; }
 
     .scroll {
       flex: 1 1 auto;
@@ -90,398 +123,491 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-      padding: 0 14px 16px;
-      touch-action: pan-y;
+      padding: 14px 16px 20px;
+    }
+    .scroll.flush { padding: 0 0 20px; }
+
+    /* Editorial typography */
+    .eyebrow {
+      font-size: 0.68rem; font-weight: 500; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--terracotta); font-style: italic;
+    }
+    .kicker {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--muted);
+      margin: 18px 0 8px;
+    }
+    .heading {
+      font-size: 1.25rem; font-weight: 500; color: var(--text-dark);
+      margin: 4px 0 12px; letter-spacing: -.01em;
+    }
+    .sub { font-size: 0.74rem; color: var(--muted); line-height: 1.4; }
+
+    /* Buttons (website editorial style) */
+    .btn-primary {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; background: var(--charcoal); color: #fff; border: 0;
+      border-radius: 2px; padding: 12px 16px;
+      font-family: var(--font-ui); font-size: 0.76rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-teal {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; background: var(--teal); color: #fff; border: 0;
+      border-radius: 2px; padding: 12px 16px;
+      font-family: var(--font-ui); font-size: 0.76rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-outline {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; background: #fff; color: var(--text);
+      border: 1px solid var(--text); border-radius: 2px; padding: 11px 16px;
+      font-family: var(--font-ui); font-size: 0.74rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--charcoal); color: #fff; border: 0;
+      border-radius: 999px; padding: 8px 16px;
+      font-family: var(--font-ui); font-size: 0.72rem; font-weight: 500;
+      letter-spacing: .04em; cursor: pointer;
     }
 
-    .eyebrow { color: var(--muted); font-size: 0.8rem; font-weight: 500; }
-    .h1 { font-size: 1.45rem; font-weight: 700; margin: 4px 0 10px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .tile {
-      background: var(--surface); border-radius: 14px; overflow: hidden;
-      border: 1px solid rgba(0,0,0,.06); box-shadow: 0 3px 8px rgba(0,0,0,.04);
+    /* Editorial hairline card & rows */
+    .card-group {
+      background: #fff; border: 1px solid var(--border); border-radius: 2px;
+      overflow: hidden;
     }
-    .tile img {
-      width: 100%; height: 78px; object-fit: cover;
-      background: rgba(77,179,149,.15); display: block;
+    .ed-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 14px; font-size: 0.85rem; color: var(--text);
+      background: #fff;
     }
-    .tile .label {
-      padding: 10px; font-size: 0.72rem; font-weight: 650;
-      line-height: 1.25; min-height: 42px;
+    .ed-row + .ed-row { border-top: 1px solid var(--border); }
+    .ed-row .ico {
+      width: 20px; text-align: center; color: var(--teal);
+      font-size: 0.9rem; flex-shrink: 0;
     }
-    .product-card .label { min-height: 58px; }
-    .product-card .price {
-      padding: 0 10px 10px; color: var(--accent-deep);
-      font-size: 0.78rem; font-weight: 700;
+    .ed-row.danger, .ed-row.danger .ico { color: var(--danger); }
+    .ed-row .val {
+      margin-left: auto; color: var(--muted); font-size: 0.8rem;
+      text-align: right; max-width: 170px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .product-card img { height: 110px; }
+    .chev { margin-left: auto; color: #b5b5b5; font-size: 0.95rem; }
+    [data-go] { cursor: pointer; }
+    [data-go]:hover { background-color: #faf9f6; }
 
+    /* Cream editorial banner */
+    .cream-banner {
+      background: var(--cream);
+      border: 1px solid var(--cream-border);
+      border-radius: 2px;
+      padding: 16px;
+    }
+    .avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--charcoal); color: #fff;
+      display: grid; place-items: center;
+      font-weight: 500; font-size: 0.95rem; letter-spacing: .04em; flex-shrink: 0;
+    }
+
+    /* Grids (3:4 editorial product & category tiles) */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cat-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 2px;
+      overflow: hidden;
+    }
+    .cat-card .img-box {
+      width: 100%; aspect-ratio: 4/3; background: var(--surface-soft); overflow: hidden;
+    }
+    .cat-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-card .label {
+      padding: 10px; font-size: 0.74rem; font-weight: 500; color: var(--text);
+      line-height: 1.3; min-height: 44px;
+    }
+
+    .prod-card {
+      display: flex; flex-direction: column; background: #fff;
+      border: 1px solid var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .prod-card .img-box {
+      width: 100%; aspect-ratio: 3/4; background: var(--surface-soft);
+      position: relative; overflow: hidden;
+    }
+    .prod-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-badge {
+      position: absolute; top: 8px; left: 8px;
+      background: #fff; color: var(--text); border: 1px solid var(--border);
+      padding: 3px 7px; font-size: 0.58rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .prod-card .info { padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .prod-card .name { font-size: 0.76rem; font-weight: 500; color: var(--text); line-height: 1.3; min-height: 32px; }
+    .prod-card .variant { font-size: 0.68rem; color: var(--muted); }
+    .prod-card .price { font-size: 0.8rem; font-weight: 600; color: var(--teal); margin-top: 2px; }
+    .prod-card .was { font-size: 0.7rem; color: var(--light-muted); text-decoration: line-through; margin-left: 4px; font-weight: 400; }
+
+    /* Tab bar (light editorial) */
     .tabbar {
-      display: flex; border-top: 1px solid rgba(0,0,0,.08); background: #fff;
-      padding: 6px 0 8px; flex-shrink: 0;
+      display: flex; border-top: 1px solid var(--border); background: #fff;
+      padding: 7px 0 9px; flex-shrink: 0;
     }
-    .tab { flex: 1; text-align: center; font-size: 0.55rem; color: var(--muted); line-height: 1.15; }
-    .tab strong { display: block; font-size: 0.95rem; margin-bottom: 1px; }
-    .tab.active { color: var(--accent-deep); font-weight: 600; }
+    .tab { flex: 1; text-align: center; font-size: 0.58rem; color: var(--muted); line-height: 1.2; cursor: pointer; }
+    .tab strong { display: block; font-size: 0.95rem; margin-bottom: 2px; font-weight: 400; }
+    .tab.active { color: var(--teal); font-weight: 600; }
     .badge {
-      display: inline-block; background: #e53935; color: #fff;
-      border-radius: 8px; font-size: 0.5rem; padding: 1px 4px; margin-left: 1px;
+      display: inline-block; background: var(--terracotta); color: #fff;
+      border-radius: 999px; font-size: 0.5rem; padding: 1px 4px; margin-left: 1px;
       vertical-align: top;
     }
 
-    .search {
-      margin: 0 14px 10px; background: #e8eeeb; border-radius: 10px;
-      padding: 9px 12px; color: var(--muted); font-size: 0.82rem;
-      display: flex; gap: 8px; align-items: center;
-    }
-    .view-all {
-      margin: 0 0 12px; background: #fff; border: 1px solid rgba(77,179,149,.25);
-      border-radius: 12px; padding: 11px 12px; display: flex; justify-content: space-between;
-      color: var(--accent-deep); font-size: 0.82rem; font-weight: 650;
-    }
-
+    /* Onboarding */
     .onboard {
-      background: linear-gradient(145deg, #f7fbf9, #fff, rgba(77,179,149,.18));
+      background: linear-gradient(180deg, var(--cream) 0%, #fff 65%);
       text-align: center;
     }
-    .onboard .scroll {
-      display: flex;
-      flex-direction: column;
-      padding: 12px 22px 8px;
+    .onboard .scroll { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 24px 10px; }
+    .onboard .brand { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 500; color: var(--text); margin-top: 6px; }
+    .onboard .medallion {
+      width: 84px; height: 84px; border-radius: 50%; margin: 22px auto 18px;
+      background: #fff; border: 1px solid var(--cream-border);
+      display: grid; place-items: center; font-size: 1.8rem; color: var(--teal);
     }
-    .onboard .footer {
-      flex-shrink: 0;
-      padding: 8px 22px 24px;
-    }
-    .skip-row { text-align: right; height: 28px; }
-    .skip-row button {
-      border: 0; background: transparent; color: var(--muted);
-      font-weight: 650; font-size: 0.85rem; cursor: pointer;
-    }
-    .brand {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 2rem; font-weight: 600; margin-top: 8px;
-    }
-    .icon-circle {
-      width: 88px; height: 88px; border-radius: 50%; margin: 20px auto 16px;
-      background: rgba(77,179,149,.15); display: grid; place-items: center;
-      font-size: 2rem; color: var(--accent-deep);
-    }
-    .onboard h2 { font-size: 1.15rem; margin: 0 12px 10px; }
-    .onboard p { color: var(--muted); font-size: 0.9rem; margin: 0 8px 18px; line-height: 1.4; }
-    .cta {
-      display: block; width: 100%; background: var(--accent); color: #fff; border: 0;
-      border-radius: 14px; padding: 14px; font-weight: 700; font-size: 1rem; cursor: pointer;
-    }
-    .dots { margin: 8px 0 14px; }
-    .dots span {
-      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-      background: #c5d5cf; margin: 0 3px;
-    }
-    .dots span.on { background: var(--accent-deep); }
-
-    .row {
-      display: flex; gap: 12px; align-items: center; background: #fff;
-      border-radius: 12px; padding: 10px; margin-bottom: 10px;
-      border: 1px solid rgba(0,0,0,.05);
-    }
-    .thumb {
-      width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
-      background: rgba(77,179,149,.12); flex-shrink: 0;
-    }
-    .row .name { font-weight: 650; font-size: 0.88rem; }
-    .row .price { color: var(--accent-deep); font-size: 0.8rem; font-weight: 600; margin-top: 2px; }
-    .row .meta { color: var(--muted); font-size: 0.7rem; margin-top: 2px; }
-    .toolbar-right {
-      display: flex; gap: 10px; align-items: center; color: var(--accent-deep); font-size: 0.95rem;
-    }
-    .list-section {
-      font-size: 0.72rem; color: var(--muted); font-weight: 650;
-      margin: 14px 0 8px; text-transform: uppercase; letter-spacing: .04em;
-    }
-    .link {
-      background: #fff; border-radius: 12px; padding: 12px;
-      margin-bottom: 8px; border: 1px solid rgba(0,0,0,.05);
-      display: flex; align-items: center; gap: 10px; font-size: 0.88rem;
-    }
-    .link .ico { color: var(--accent-deep); width: 22px; text-align: center; flex-shrink: 0; }
-    .link.danger, .link.danger .ico { color: #c62828; }
-    .sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
-    .empty {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px; color: var(--muted); font-size: 0.88rem; line-height: 1.45; gap: 12px;
-    }
-    .empty .cta { width: auto; padding: 10px 18px; font-size: 0.9rem; }
-    .empty .ghost {
-      border: 0; background: transparent; color: var(--accent-deep);
-      font-weight: 650; font-size: 0.85rem; cursor: pointer;
-    }
-
-    .webview-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; background: #fff; border-bottom: 1px solid rgba(0,0,0,.06);
-      font-size: 0.82rem; font-weight: 600; gap: 8px;
-    }
-    .progress { height: 3px; background: #e4ebe8; flex-shrink: 0; }
-    .progress > span { display: block; height: 100%; width: 62%; background: var(--accent); }
-    .webview-body {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      background: #fff;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: flex-start;
-      color: var(--muted);
-      padding: 28px 20px;
-      text-align: center; font-size: 0.84rem; line-height: 1.45;
-    }
-    .toast {
-      position: absolute; left: 12px; right: 12px; bottom: 72px;
-      background: #2e7d32; color: #fff; text-align: left;
-      padding: 12px 14px; font-size: 0.78rem; font-weight: 600; z-index: 2;
-      border-radius: 14px; box-shadow: 0 8px 18px rgba(0,0,0,.2);
-      display: flex; gap: 10px; align-items: flex-start;
-    }
-    .toast .sub { color: rgba(255,255,255,.9); font-weight: 500; font-size: 0.72rem; margin-top: 2px; }
-    .error-box {
-      background: var(--bg);
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center; padding: 24px; gap: 10px;
-    }
-    .chip {
-      display: inline-flex; gap: 6px; background: #eef6f3; color: var(--accent-deep);
-      border-radius: 999px; padding: 4px 10px; font-size: 0.7rem; font-weight: 650; margin-bottom: 8px;
-    }
-    .scroll-hint {
-      text-align: center; color: #8aa39a; font-size: 0.68rem; padding: 6px 0 2px;
-    }
+    .onboard h2 { font-family: var(--font-serif); font-style: italic; font-size: 1.35rem; font-weight: 500; margin: 6px 0 10px; color: var(--text); }
+    .onboard p { color: var(--muted); font-size: 0.84rem; margin: 0 6px 18px; line-height: 1.5; }
+    .dots span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #d6d0c6; margin: 0 3px; }
+    .dots span.on { background: var(--charcoal); width: 18px; border-radius: 3px; }
+    .onboard .footer { padding: 8px 24px 24px; }
 
     /* Home hero */
     .hero {
-      margin: 0 -14px 0;
-      height: 280px;
+      height: 290px;
       background:
-        linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.55)),
-        radial-gradient(circle at 30% 40%, #3a4a46, #1a1a1a);
+        linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.58)),
+        radial-gradient(circle at 35% 35%, #5b524a, #24211e);
       color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 18px 20px 20px;
-      position: relative;
-      overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 20px; position: relative;
     }
     .hero::before {
-      content: "▶ looping hero.mp4";
-      position: absolute; top: 12px; right: 12px;
-      font-size: 0.62rem; opacity: .55; letter-spacing: .02em;
+      content: "▶ hero.mp4"; position: absolute; top: 10px; right: 12px;
+      font-size: 0.62rem; opacity: .65; letter-spacing: .04em;
     }
-    .hero .serif { font-family: Georgia, serif; font-style: italic; font-size: 1.35rem; font-weight: 500; }
+    .hero .serif { font-family: var(--font-serif); font-style: italic; font-size: 1.5rem; font-weight: 400; }
     .hero .cta-light {
-      display: inline-block; margin-top: 10px; background: #fff; color: var(--text);
-      border-radius: 4px; padding: 9px 14px; font-size: 0.78rem; font-weight: 650;
-    }
-    .section-title {
-      font-size: 1.15rem; font-weight: 700; margin: 18px 0 10px;
+      display: inline-block; margin-top: 12px; background: #fff; color: var(--text);
+      border-radius: 2px; padding: 9px 16px; font-size: 0.72rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase; width: fit-content;
     }
 
-    .trust {
-      margin: 8px -14px 0;
-      padding: 22px 16px;
-      background: #f8fbff;
-      text-align: center;
-    }
+    .cream-section { background: var(--cream-soft); padding: 20px 16px; border-top: 1px solid var(--cream-border); border-bottom: 1px solid var(--cream-border); }
+
+    .trust { padding: 22px 16px; background: #f8fbff; text-align: center; border-bottom: 1px solid var(--border); }
     .trust-kicker {
       display: inline-flex; align-items: center; gap: 6px;
-      border: 1.5px solid var(--trust-navy); color: var(--trust-navy);
-      background: #fff; border-radius: 999px; padding: 6px 12px;
-      font-size: 0.62rem; margin-bottom: 16px;
+      border: 1px solid var(--trust-navy); color: var(--trust-navy);
+      background: #fff; border-radius: 999px; padding: 5px 12px;
+      font-size: 0.62rem; margin-bottom: 14px; letter-spacing: .04em;
     }
-    .trust-marks { display: flex; justify-content: center; gap: 28px; }
-    .trust-marks div { font-size: 0.62rem; color: var(--muted); }
-    .trust-marks strong {
-      display: block; font-family: Georgia, serif; font-size: 1.4rem;
-      color: var(--text); margin-bottom: 4px;
+    .trust-marks { display: flex; justify-content: center; gap: 32px; }
+    .trust-marks div { font-size: 0.64rem; color: var(--muted); }
+    .trust-marks strong { display: block; font-family: var(--font-serif); font-size: 1.35rem; color: var(--text); margin-bottom: 3px; }
+
+    .tp { padding: 18px 16px 22px; background: #fff; }
+    .tp-card { border: 1px solid var(--border); border-radius: 2px; padding: 14px; display: flex; gap: 10px; align-items: center; }
+    .tp-stars { display: flex; gap: 2px; margin-bottom: 5px; }
+    .tp-star { width: 15px; height: 15px; background: var(--trust-green); color: #fff; font-size: 0.52rem; display: grid; place-items: center; }
+    .tp-arrow { width: 28px; height: 28px; background: var(--trust-green); color: #fff; border-radius: 2px; display: grid; place-items: center; margin-left: auto; font-size: 0.75rem; }
+
+    /* Search bar */
+    .search-bar {
+      margin: 10px 16px 0; background: #f5f5f5; border: 1px solid var(--border);
+      border-radius: 2px; padding: 9px 12px; color: var(--muted); font-size: 0.8rem;
+      display: flex; gap: 8px; align-items: center;
     }
 
-    .tp {
-      margin: 0 -14px;
-      padding: 18px 14px 22px;
-      background: #fff;
+    /* Wishlist & Order cards */
+    .wl-card {
+      display: flex; gap: 12px; align-items: center; background: #fff;
+      border: 1px solid var(--border); border-radius: 2px; padding: 10px; margin-bottom: 10px;
     }
-    .tp-card {
-      border: 1px solid #e7e7e7; border-radius: 4px; padding: 14px;
+    .wl-card img { width: 60px; height: 76px; object-fit: cover; background: var(--surface-soft); flex-shrink: 0; }
+    .wl-card .rm {
+      margin-left: auto; color: var(--light-muted); font-size: 0.85rem; padding: 4px 6px;
+    }
+
+    /* Bag / Order item row (matches cuberro.com In My Bag) */
+    .bag-item {
+      display: flex; gap: 12px; padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .bag-thumb {
+      width: 66px; height: 66px; flex-shrink: 0;
+      background: #fff; border: 1px solid #eaeaea;
+      padding: 4px; display: flex; align-items: center; justify-content: center;
+    }
+    .bag-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bag-meta { flex: 1; min-width: 0; }
+    .bag-meta .title { font-size: 0.84rem; font-weight: 400; color: var(--text); line-height: 1.35; }
+    .bag-meta .variant { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .bag-qty-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px;
+    }
+    .qty-box {
+      display: inline-flex; align-items: center; border: 1px solid var(--border);
+      padding: 4px 10px; font-size: 0.74rem; color: var(--text); background: #fff;
+    }
+    .discount-row {
+      display: flex; gap: 8px; margin-top: 6px;
+    }
+    .discount-box {
+      flex: 1; border: 1px solid var(--border); padding: 10px 12px;
+      font-size: 0.78rem; color: var(--text); letter-spacing: .06em;
+      background: #fff; display: flex; justify-content: space-between; align-items: center;
+    }
+    .discount-tag {
+      border: 1px solid var(--text); padding: 10px 14px; font-size: 0.74rem;
+      color: var(--teal); font-weight: 500; background: #fff; white-space: nowrap;
+    }
+    .summary-box {
+      border: 1px solid var(--border); background: #fff;
+      padding: 16px 14px; margin-top: 16px;
+    }
+    .sum-line {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 0.8rem; color: var(--muted); padding: 4px 0;
+    }
+    .sum-line.total {
+      border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px;
+      font-size: 1rem; color: var(--text); font-weight: 500;
+    }
+
+    .order-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 2px;
+      padding: 13px 14px; margin-bottom: 12px;
+    }
+    .order-card .top { display: flex; justify-content: space-between; align-items: center; font-weight: 500; font-size: 0.82rem; }
+    .order-card .mini-item {
       display: flex; gap: 10px; align-items: center;
+      margin: 10px 0; padding: 10px 0;
+      border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0;
     }
-    .tp-stars { display: flex; gap: 2px; margin-bottom: 6px; }
-    .tp-star {
-      width: 16px; height: 16px; background: var(--trust-green);
-      color: #fff; font-size: 0.55rem; display: grid; place-items: center;
+    .order-card .mini-thumb {
+      width: 52px; height: 52px; border: 1px solid #eaeaea; padding: 3px;
+      background: #fff; flex-shrink: 0;
     }
-    .tp-arrow {
-      width: 28px; height: 28px; background: var(--trust-green); color: #fff;
-      border-radius: 4px; display: grid; place-items: center; flex-shrink: 0; margin-left: auto;
-      font-size: 0.75rem;
+    .order-card .mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .order-card .foot {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 0.76rem; color: var(--muted);
+    }
+    .order-card .foot strong { color: var(--text); font-size: 0.86rem; font-weight: 600; }
+    .pill {
+      display: inline-block; font-size: 0.62rem; font-weight: 600;
+      letter-spacing: .06em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 2px;
+    }
+    .pill.ok { background: #e8f5f0; color: var(--teal); }
+    .pill.warn { background: #fef5e7; color: #9a6700; }
+    .pill.fail { background: var(--danger-bg); color: var(--danger); }
+
+    /* Form inputs (editorial) */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block; font-size: 0.66rem; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%; border: 1px solid var(--border); border-radius: 2px;
+      padding: 11px 12px; font-size: 0.86rem; background: #fff; color: var(--text);
+      font-family: var(--font-ui);
+    }
+    .field input:focus { outline: none; border-color: var(--teal); }
+
+    /* Website-exact Sign In / Sign Up screen */
+    .auth-seg {
+      display: flex; border: 1px solid #dcdcdc; border-radius: 2px;
+      overflow: hidden; margin: 12px 0 14px;
+    }
+    .auth-seg button {
+      flex: 1; border: 0; padding: 10px 8px; font-family: var(--font-ui);
+      font-size: 0.78rem; font-weight: 500; cursor: pointer;
+      background: #fff; color: var(--text);
+    }
+    .auth-seg button.on { background: var(--teal); color: #fff; }
+    .auth-input-wrap {
+      position: relative; margin-bottom: 12px;
+    }
+    .auth-input-wrap input {
+      width: 100%; border: 1px solid #d5d5d5; border-radius: 2px;
+      padding: 12px 12px; font-size: 0.84rem; background: #fff; color: var(--text);
+      font-family: var(--font-ui);
+    }
+    .auth-input-wrap input:focus { outline: none; border-color: var(--teal); }
+    .auth-show {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--teal); font-size: 0.74rem; font-weight: 500; cursor: pointer;
+      user-select: none;
+    }
+    .auth-teal-btn {
+      width: 100%; background: var(--teal); color: #fff; border: 0;
+      border-radius: 2px; padding: 12px 16px; font-family: var(--font-ui);
+      font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,102,107,.22);
+    }
+    .join-box {
+      background: #f7f7f7; border: 1px solid #efefef; padding: 16px 14px;
+      margin-top: 20px;
+    }
+    .check-list { list-style: none; padding: 0; margin: 14px 0 0; }
+    .check-list li {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 0.74rem; color: var(--text); margin-bottom: 8px; line-height: 1.4;
+    }
+    .check-list li::before {
+      content: "✓"; color: var(--teal); font-weight: 700; flex-shrink: 0;
+    }
+    .benefits-banner {
+      position: relative; height: 92px; overflow: hidden;
+      background: linear-gradient(135deg, #c9b8a6, #8f7b68);
+      border-bottom-left-radius: 50% 22px; border-bottom-right-radius: 50% 22px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 0.82rem; font-weight: 500; text-align: center;
+      padding: 0 16px; text-shadow: 0 1px 4px rgba(0,0,0,.45);
+    }
+    .benefit-row {
+      text-align: center; padding: 12px 10px;
+      border-bottom: 1px solid #efefef; font-size: 0.74rem; color: var(--text);
+    }
+    .benefit-row:last-child { border-bottom: 0; }
+    .baby-badge {
+      display: inline-grid; place-items: center; position: relative;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: #d79c8e; color: #fff; font-size: 0.64rem; font-weight: 600;
+      line-height: 1.15; margin-bottom: 6px;
+    }
+    .baby-badge .new-pill {
+      position: absolute; top: -4px; right: -10px;
+      background: #fff; color: var(--text); border: 1px solid #e5e5e5;
+      border-radius: 999px; padding: 1px 6px; font-size: 0.54rem; font-weight: 600;
     }
 
-    .order-row {
-      background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px;
-      border: 1px solid rgba(0,0,0,.05);
-    }
-    .order-row .top { display: flex; justify-content: space-between; gap: 8px; font-weight: 650; }
-    .order-row .top .amt { color: var(--accent-deep); }
-    .status {
-      display: inline-block; margin-top: 6px; background: #eef6f3; color: var(--accent-deep);
-      font-size: 0.68rem; font-weight: 650; padding: 3px 8px; border-radius: 999px;
+    .empty {
+      flex: 1 1 auto; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; padding: 28px 24px; gap: 12px;
+      color: var(--muted); font-size: 0.84rem; line-height: 1.5;
     }
 
-    .form {
-      background: #fff; border-radius: 12px; padding: 14px; border: 1px solid rgba(0,0,0,.05);
-      margin-top: 8px;
+    /* WebView mock */
+    .webview-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 600; gap: 8px;
     }
-    .form label {
-      display: block; font-size: 0.72rem; color: var(--muted); margin: 10px 0 4px;
+    .webview-body {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; background: #fff;
+      padding: 20px 16px; color: var(--text); font-size: 0.8rem; line-height: 1.45;
     }
-    .form input {
-      width: 100%; border: 1px solid #d5ddd9; border-radius: 8px;
-      padding: 10px 12px; font-size: 0.9rem; background: #fafcfb;
-    }
-    /* My account (native) */
-    .profile-card {
-      background: #fff; border-radius: 12px; padding: 14px; border: 1px solid rgba(0,0,0,.05);
-      display: flex; align-items: center; gap: 12px; margin-top: 6px;
-    }
-    .avatar {
-      width: 50px; height: 50px; border-radius: 50%; background: var(--accent-deep); color: #fff;
-      display: grid; place-items: center; font-weight: 700; font-size: 1.05rem; flex-shrink: 0;
-    }
-    .kv {
-      background: #fff; border: 1px solid rgba(0,0,0,.05); border-radius: 12px; overflow: hidden;
-    }
-    .kv > div {
-      display: flex; justify-content: space-between; gap: 10px; padding: 11px 12px; font-size: 0.85rem;
-    }
-    .kv > div + div { border-top: 1px solid rgba(0,0,0,.06); }
-    .kv .v { color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .kv .action { color: var(--accent-deep); justify-content: flex-start; }
-    .chev { margin-left: auto; color: #b5c2bd; }
-    [data-go] { cursor: pointer; }
-    [data-go]:hover { filter: brightness(.97); }
-    .new-flag {
-      display: inline-block; background: #fff3cd; color: #8a6d00; font-size: 0.58rem; font-weight: 700;
-      border-radius: 6px; padding: 1px 5px; margin-left: 6px; vertical-align: middle; letter-spacing: .03em;
-    }
-    .spinner {
-      width: 28px; height: 28px; border-radius: 50%;
-      border: 3px solid #d7e6e0; border-top-color: var(--accent-deep);
-      animation: spin 0.9s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Simulated website inside web view */
-    .site { width: 100%; text-align: left; color: #3a3a3a; }
     .site-utility {
       background: #3a3a3a; color: #eee; font-size: 0.55rem; letter-spacing: .1em; text-transform: uppercase;
-      display: flex; justify-content: space-between; padding: 6px 10px; margin: -28px -20px 14px;
+      display: flex; justify-content: space-between; padding: 6px 10px; margin: -20px -16px 14px;
     }
-    .site h3 { font-size: 0.95rem; margin: 0 0 10px; color: #222; }
-    .site-card { border: 1px solid #e2ddd6; padding: 10px; margin-bottom: 8px; font-size: 0.75rem; line-height: 1.4; }
-    .site-footer { background: #f5f5f5; margin: 18px -20px -28px; padding: 14px 16px 22px; font-size: 0.68rem; }
-    .site-footer .label { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 0.6rem; margin-bottom: 6px; }
+    .site-card { border: 1px solid var(--cream-border); padding: 10px; margin-bottom: 8px; font-size: 0.76rem; }
+    .site-footer { background: #f5f5f5; margin: 18px -16px -20px; padding: 14px 16px 22px; font-size: 0.68rem; }
     .removed { display: none; }
-    .show-removed .removed {
-      display: inline-flex; outline: 2px dashed #e53935; outline-offset: 2px; opacity: .55;
-      position: relative; text-decoration: line-through;
-    }
+    .show-removed .removed { display: inline-flex; outline: 2px dashed #e53935; opacity: .55; text-decoration: line-through; }
     .show-removed .removed.block { display: block; }
-    .store-badge {
-      display: inline-flex; align-items: center; gap: 4px; background: #000; color: #fff;
-      border-radius: 5px; padding: 4px 7px; font-size: 0.58rem; margin-right: 4px;
+    .store-badge { display: inline-flex; background: #000; color: #fff; border-radius: 3px; padding: 3px 6px; font-size: 0.56rem; margin-right: 4px; }
+    .toggle-removed { margin-top: 12px; border: 1px dashed var(--danger); background: #fff; color: var(--danger); border-radius: 2px; padding: 6px 10px; font-size: 0.7rem; cursor: pointer; }
+    .toast {
+      position: absolute; left: 12px; right: 12px; bottom: 68px;
+      background: #2e7d32; color: #fff; padding: 11px 14px; font-size: 0.76rem;
+      border-radius: 2px; display: flex; gap: 10px; align-items: flex-start;
+      box-shadow: 0 8px 20px rgba(0,0,0,.18);
     }
-    .toggle-removed {
-      margin-top: 10px; border: 1px dashed #e53935; background: #fff; color: #c62828;
-      border-radius: 8px; padding: 6px 10px; font-size: 0.7rem; cursor: pointer;
-    }
-
-    .sheet-chrome {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 14px; background: #fff; border-bottom: 1px solid rgba(0,0,0,.06);
-      font-weight: 650;
+    .chip {
+      display: inline-flex; gap: 6px; background: var(--cream); color: var(--teal);
+      border: 1px solid var(--cream-border); border-radius: 2px;
+      padding: 5px 10px; font-size: 0.68rem; font-weight: 600; margin-bottom: 10px;
     }
   </style>
 </head>
 <body>
-  <h1>Cuberro — current app UI preview</h1>
+  <h1>Cuberro iOS — Website-Aligned UI Preview (All 10 Native Screens)</h1>
   <p class="note">
-    Browser mock of today’s build. Tabs: Home · Shop · Wishlist · Orders · Account.
-    Scroll inside the phone frame.
+    Matches <strong>cuberro.com</strong>: locked Light Mode, Avenir Next + italic serif typography, crisp white &amp; warm cream (<code>#F7F4ED</code>) surfaces, 1px hairline borders, 3:4 product cards, and sharp editorial CTAs. Click any tab or button below.
   </p>
 
   <div class="screen-switch">
-    <button class="active" data-screen="onboarding">Onboarding</button>
-    <button data-screen="home">Home</button>
-    <button data-screen="shop">Shop</button>
-    <button data-screen="grid">Product grid</button>
-    <button data-screen="product">Product + toast</button>
-    <button data-screen="wishlist-empty">Wishlist empty</button>
-    <button data-screen="wishlist">Wishlist synced</button>
-    <button data-screen="orders">Orders</button>
-    <button data-screen="login">Login</button>
-    <button data-screen="account">Account (out)</button>
-    <button data-screen="account-in">Account (in)</button>
-    <button data-screen="myaccount-loading">My account · loading <b>NEW</b></button>
-    <button data-screen="myaccount">My account <b>NEW</b></button>
-    <button data-screen="myaccount-error">My account · error <b>NEW</b></button>
-    <button data-screen="myaccount-edit">Edit details <b>NEW</b></button>
-    <button data-screen="web-addresses">Addresses (web, signed in) <b>NEW</b></button>
-    <button data-screen="web-footer">Website · Google Play hidden <b>NEW</b></button>
+    <button class="active" data-screen="onboarding">1. Onboarding</button>
+    <button data-screen="home">2. Home</button>
+    <button data-screen="shop">3. Shop</button>
+    <button data-screen="grid">4. Product grid</button>
+    <button data-screen="wishlist">5. Wishlist</button>
+    <button data-screen="wishlist-empty">5b. Wishlist empty</button>
+    <button data-screen="orders">6. Orders</button>
+    <button data-screen="order-detail">7. Order detail</button>
+    <button data-screen="account">8. Account (out)</button>
+    <button data-screen="account-in">8b. Account (in)</button>
+    <button data-screen="login">9. Sign in</button>
+    <button data-screen="myaccount">10. My account</button>
+    <button data-screen="myaccount-edit">10b. Edit details</button>
+    <button data-screen="web-addresses">Web · Addresses</button>
+    <button data-screen="web-footer">Web · Google Play hidden</button>
   </div>
 
   <div class="phone">
     <div class="notch chrome">9:41</div>
 
-    <!-- Onboarding -->
+    <!-- 1. Onboarding -->
     <div class="screen onboard active" id="onboarding">
       <div class="scroll">
-        <div class="skip-row"><button type="button">Skip</button></div>
-        <div class="brand">Cuberro</div>
-        <div class="icon-circle">♡</div>
-        <h2>Made for every little milestone</h2>
-        <p>Thoughtfully chosen essentials for your baby’s everyday adventures.</p>
-        <div class="dots"><span class="on"></span><span></span></div>
+        <div style="text-align:right"><span class="sub" style="letter-spacing:.08em;text-transform:uppercase;font-size:.68rem" data-go="home">Skip</span></div>
+        <div>
+          <div class="brand">Cuberro</div>
+          <div class="medallion">♡</div>
+          <div class="eyebrow">Smart parenting, better living</div>
+          <h2>Made for every little milestone</h2>
+          <p>Thoughtfully chosen essentials for your baby’s everyday adventures.</p>
+          <div class="dots"><span class="on"></span><span></span></div>
+        </div>
+        <div></div>
       </div>
-      <div class="footer">
-        <button class="cta" type="button">Continue</button>
+      <div class="footer chrome">
+        <button class="btn-primary" type="button" data-go="home">Continue</button>
       </div>
     </div>
 
-    <!-- Home -->
+    <!-- 2. Home -->
     <div class="screen" id="home">
-      <div class="nav-inline chrome" style="font-family:Georgia,serif">Cuberro</div>
-      <div class="scroll">
-        <div class="scroll-hint">↕ scroll home</div>
+      <div class="nav-bar chrome">
+        <span class="left"></span>
+        <span class="title serif">Cuberro</span>
+        <span class="right"></span>
+      </div>
+      <div class="scroll flush">
         <div class="hero">
-          <div style="font-size:1.05rem;font-weight:650">Made for every</div>
+          <div style="font-size:1rem;font-weight:500;letter-spacing:.02em">Made for every</div>
           <div class="serif">little milestone</div>
-          <p style="margin:8px 0 0;font-size:0.78rem;opacity:.92;line-height:1.35">
+          <p style="margin:6px 0 0;font-size:0.76rem;opacity:.92;line-height:1.4">
             Thoughtfully chosen essentials for your baby’s everyday adventures.
           </p>
-          <span class="cta-light">Discover Cuberro</span>
+          <span class="cta-light" data-go="shop">Discover Cuberro</span>
         </div>
 
-        <div class="section-title">Shop by category</div>
-        <div class="grid" id="home-cats"></div>
-        <div class="view-all" style="margin-top:12px"><span>View all categories</span><span>›</span></div>
+        <div class="cream-section">
+          <div class="eyebrow">Curated for your family</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 14px">
+            <div class="heading" style="margin:0">Shop by category</div>
+            <button class="btn-pill" type="button" data-go="shop">View all →</button>
+          </div>
+          <div class="grid" id="home-cats"></div>
+        </div>
 
         <div class="trust">
-          <div class="trust-kicker">✓ Trust & Certifications</div>
+          <div class="trust-kicker">✓ Trust &amp; Certifications</div>
           <div class="trust-marks">
             <div><strong>CE</strong>CE certification</div>
             <div><strong>UKCA</strong>UKCA certification</div>
@@ -508,311 +634,401 @@
       <div class="tabbar chrome" data-active="home"></div>
     </div>
 
-    <!-- Shop -->
+    <!-- 3. Shop -->
     <div class="screen" id="shop">
-      <div class="nav-title chrome">Shop</div>
-      <div class="search chrome">🔍 Search Cuberro</div>
+      <div class="nav-bar chrome">
+        <span class="left"></span>
+        <span class="title">Shop</span>
+        <span class="right"></span>
+      </div>
+      <div class="search-bar chrome">🔍 Search Cuberro…</div>
       <div class="scroll">
-        <div class="scroll-hint">↕ scroll categories</div>
         <div class="eyebrow">Find their everyday essentials</div>
-        <div class="h1">Shop by category</div>
-        <div class="view-all"><span>View all products</span><span>›</span></div>
-        <div class="chip">Opens native product grid (API)</div>
+        <div class="heading">Shop by category</div>
+        <button class="btn-primary" type="button" style="margin-bottom:14px" data-go="grid">View all products →</button>
         <div class="grid" id="shop-cats"></div>
       </div>
       <div class="tabbar chrome" data-active="shop"></div>
     </div>
 
-    <!-- Native product grid -->
+    <!-- 4. Product Grid (fixed 3:4 alignment!) -->
     <div class="screen" id="grid">
-      <div class="nav-inline chrome"><span class="back">‹</span>Pushchairs & Travel</div>
+      <div class="nav-bar chrome">
+        <span class="left" data-go="shop">‹ Shop</span>
+        <span class="title">Pushchairs &amp; Travel</span>
+        <span class="right"></span>
+      </div>
       <div class="scroll">
-        <div class="scroll-hint">↕ scroll · infinite load</div>
-        <div class="chip">Native grid · tap → product WebView</div>
         <div class="grid" id="products"></div>
-        <div class="sub" style="text-align:center;padding:8px 0 18px">Showing 6 of 24</div>
+        <div class="sub" style="text-align:center;padding:14px 0 6px;letter-spacing:.06em;text-transform:uppercase;font-size:.64rem">Showing 4 of 24</div>
       </div>
       <div class="tabbar chrome" data-active="shop"></div>
     </div>
 
-    <!-- Product WebView + toast -->
-    <div class="screen" id="product">
-      <div class="webview-bar chrome">
-        <span class="toolbar-right"><span>‹</span> <span>›</span></span>
-        <span style="flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">NILONI Pushchair</span>
-        <span class="toolbar-right"><span style="color:#e53935">♥</span> ⋯</span>
-      </div>
-      <div class="progress chrome"><span style="width:100%"></span></div>
-      <div class="webview-body">
-        <p>Product page WebView<br><strong>/products/…</strong></p>
-        <p>Heart saves to device · syncs to account when signed in</p>
-        <div style="width:100%;max-width:240px;height:140px;margin:16px auto;border-radius:12px;background:linear-gradient(135deg,#d7efe7,#f2f7f5);"></div>
-        <p>Add to bag on the website → green toast in app</p>
-        <p style="height:140px;color:#ccc">↓ website content scrolls</p>
-      </div>
-      <div class="toast">
-        <span>✓</span>
-        <div>
-          <div>Added to bag</div>
-          <div class="sub">NILONI Baby Pushchair – Grey</div>
-        </div>
-      </div>
-      <div class="tabbar chrome" data-active="shop"></div>
-    </div>
-
-    <!-- Wishlist empty -->
-    <div class="screen" id="wishlist-empty">
-      <div class="nav-title chrome">Wishlist</div>
-      <div class="empty">
-        <div style="font-size:2rem">♡</div>
-        <div style="font-weight:700;color:var(--text)">No saved items</div>
-        <div>Open a product page, then tap the heart to save it on this device. Sign in to sync with the website.</div>
-        <button class="cta" type="button">Browse Shop</button>
-        <button class="ghost" type="button">Sign in to sync</button>
-      </div>
-      <div class="tabbar chrome" data-active="wishlist"></div>
-    </div>
-
-    <!-- Wishlist synced -->
+    <!-- 5. Wishlist -->
     <div class="screen" id="wishlist">
-      <div class="chrome" style="display:flex;justify-content:space-between;align-items:center;padding-right:14px">
-        <div class="nav-title" style="padding-bottom:4px">Wishlist</div>
-        <div style="color:var(--accent-deep);font-size:0.9rem">⇅ Sort</div>
+      <div class="nav-bar chrome">
+        <span class="left"></span>
+        <span class="title">Wishlist</span>
+        <span class="right">⇅ Sort</span>
       </div>
-      <div class="scroll" id="wishlist-rows">
-        <div class="scroll-hint">↕ scroll wishlist</div>
-        <div class="chip">Synced with your Cuberro account</div>
+      <div class="scroll">
+        <div class="chip">✓ Synced with your Cuberro account</div>
+        <div id="wishlist-rows"></div>
       </div>
       <div class="tabbar chrome" data-active="wishlist"></div>
     </div>
 
-    <!-- Orders -->
+    <!-- 5b. Wishlist Empty -->
+    <div class="screen" id="wishlist-empty">
+      <div class="nav-bar chrome">
+        <span class="left"></span>
+        <span class="title">Wishlist</span>
+        <span class="right"></span>
+      </div>
+      <div class="empty">
+        <div style="font-size:1.8rem;color:var(--teal)">♡</div>
+        <div style="font-weight:600;color:var(--text);letter-spacing:.02em">Your wishlist is empty</div>
+        <div>Open any product page and tap the heart to save it here.</div>
+        <button class="btn-primary" type="button" style="width:auto;padding:11px 24px" data-go="shop">Browse Shop</button>
+        <span style="color:var(--teal);font-size:0.76rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase" data-go="login">Sign in to sync</span>
+      </div>
+      <div class="tabbar chrome" data-active="wishlist"></div>
+    </div>
+
+    <!-- 6. Orders -->
     <div class="screen" id="orders">
-      <div class="nav-title chrome">Orders</div>
+      <div class="nav-bar chrome">
+        <span class="left"></span>
+        <span class="title">Orders</span>
+        <span class="right"></span>
+      </div>
       <div class="scroll">
-        <div class="scroll-hint">↕ scroll orders</div>
-        <div class="chip">Native list · requires sign-in</div>
-        <div class="order-row">
-          <div class="top"><span>Order #1042</span><span class="amt">£189.00</span></div>
-          <div class="sub">Placed 2 Nov 2026 · 2 items</div>
-          <span class="status">Shipped</span>
+        <div class="order-card" data-go="order-detail">
+          <div class="top">
+            <span>CBR-2026-000094</span>
+            <span class="pill ok">Delivered</span>
+          </div>
+          <div class="sub" style="margin-top:2px">19 Nov 2026</div>
+          <div class="mini-item">
+            <div class="mini-thumb"><img src="https://cuberro.com/shop-tiles/toys.webp" alt="" /></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:0.8rem;color:var(--text)">Kids Adjustable Height Scooter</div>
+              <div class="sub">Pink · Qty 1</div>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text)">£39.00</div>
+          </div>
+          <div class="foot">
+            <span>Sub-total: £39.00 · Code: WELCOME10</span>
+            <strong>£39.00</strong>
+          </div>
         </div>
-        <div class="order-row">
-          <div class="top"><span>Order #1018</span><span class="amt">£64.50</span></div>
-          <div class="sub">Placed 18 Oct 2026 · 1 item</div>
-          <span class="status">Delivered</span>
-        </div>
-        <div class="order-row">
-          <div class="top"><span>Order #0991</span><span class="amt">£29.00</span></div>
-          <div class="sub">Placed 3 Sep 2026 · 1 item</div>
-          <span class="status">Delivered</span>
+
+        <div class="order-card" data-go="order-detail">
+          <div class="top">
+            <span>CBR-2026-000087</span>
+            <span class="pill fail">Failed</span>
+          </div>
+          <div class="sub" style="margin-top:2px">18 Nov 2026</div>
+          <div class="mini-item">
+            <div class="mini-thumb"><img src="https://cuberro.com/shop-tiles/pushchairs.webp" alt="" /></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:0.8rem;color:var(--text)">NILONI Baby Pushchair</div>
+              <div class="sub">Dark Khaki · Qty 1</div>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text)">£82.01</div>
+          </div>
+          <div class="foot">
+            <span>Sub-total: £82.01 · Delivery: £4.00</span>
+            <strong>£86.01</strong>
+          </div>
         </div>
       </div>
       <div class="tabbar chrome" data-active="orders"></div>
     </div>
 
-    <!-- Login sheet -->
-    <div class="screen" id="login">
-      <div class="sheet-chrome chrome">
-        <span style="color:var(--accent-deep);font-weight:600">Close</span>
-        <span>Sign in</span>
-        <span style="width:40px"></span>
+    <!-- 7. Order Detail (matches cuberro.com In My Bag / Summary layout) -->
+    <div class="screen" id="order-detail">
+      <div class="nav-bar chrome">
+        <span class="left" data-go="orders">‹ Orders</span>
+        <span class="title">CBR-2026-000094</span>
+        <span class="right"></span>
       </div>
       <div class="scroll">
-        <p class="sub" style="margin:8px 2px 0">Use the same email and password as cuberro.com.</p>
-        <div class="form">
-          <label>Email</label>
-          <input type="email" placeholder="you@email.com" value="" readonly />
-          <label>Password</label>
-          <input type="password" placeholder="••••••••" value="" readonly />
-          <button class="cta" type="button" style="margin-top:16px">Sign in</button>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-size:1.15rem;font-weight:400;color:var(--text)">Order Details</div>
+            <div class="sub" style="margin-top:2px">Placed 19 Nov 2026 · Paid via Card</div>
+          </div>
+          <span class="pill ok">Delivered</span>
         </div>
-        <p class="sub" style="margin-top:14px">On success: JWT saved · local wishlist merges into account · Orders unlock.</p>
-      </div>
-    </div>
 
-    <!-- Account signed out -->
-    <div class="screen" id="account">
-      <div class="nav-title chrome">Account</div>
-      <div class="scroll">
-        <div class="scroll-hint">↕ scroll account</div>
-        <div style="margin-bottom:8px">
-          <div style="font-size:1.15rem;font-weight:700">Cuberro</div>
-          <div class="sub">Sign in to view your orders and account details.</div>
-        </div>
-        <div class="list-section">Account</div>
-        <div class="link"><span class="ico">👤</span><div>Sign in<div class="sub">Use your cuberro.com email and password</div></div></div>
-        <div class="link"><span class="ico">＋</span><div>Create account</div></div>
-        <div class="list-section">Support</div>
-        <div class="link"><span class="ico">✉</span><div>Contact support</div></div>
-        <div class="link"><span class="ico">?</span><div>Help & FAQ</div></div>
-        <div class="link"><span class="ico">📦</span><div>Delivery & returns</div></div>
-        <div class="link"><span class="ico">📅</span><div>Book nursery styling<div class="sub">Virtual 1:1 advisory</div></div></div>
-        <div class="link danger"><span class="ico">🗑</span><div>Delete account<div class="sub">Request removal of your Cuberro account</div></div></div>
-        <div class="sub" style="margin:10px 4px">Wishlist stays on this device until you sign in — then it syncs with the website.</div>
-        <div class="list-section">App</div>
-        <div class="link"><span class="ico">ⓘ</span><div>Build<div class="sub">Version 1.0 (5)</div></div></div>
-        <div class="link"><span class="ico">↺</span><div style="color:var(--accent-deep)">Replay onboarding</div></div>
-      </div>
-      <div class="tabbar chrome" data-active="account"></div>
-    </div>
-
-    <!-- Account signed in -->
-    <div class="screen" id="account-in">
-      <div class="nav-title chrome">Account</div>
-      <div class="scroll">
-        <div class="scroll-hint">↕ scroll account</div>
-        <div style="margin-bottom:8px">
-          <div style="font-size:1.15rem;font-weight:700">Cuberro</div>
-          <div style="font-size:0.9rem;font-weight:650;color:var(--accent-deep)">Alex Parent</div>
-          <div class="sub">alex@email.com</div>
-        </div>
-        <div class="list-section">Account</div>
-        <div class="link" data-go="orders"><span class="ico">📦</span><div>Orders</div><span class="chev">›</span></div>
-        <div class="link" data-go="myaccount-loading"><span class="ico">☰</span><div>My account<span class="new-flag">NATIVE</span><div class="sub">Profile, addresses, and more</div></div><span class="chev">›</span></div>
-        <div class="link danger"><span class="ico">⎋</span><div>Sign out</div></div>
-        <div class="list-section">Support</div>
-        <div class="link"><span class="ico">✉</span><div>Contact support</div></div>
-        <div class="link"><span class="ico">?</span><div>Help & FAQ</div></div>
-        <div class="link"><span class="ico">📦</span><div>Delivery & returns</div></div>
-        <div class="link danger"><span class="ico">🗑</span><div>Delete account</div></div>
-        <div class="sub" style="margin:10px 4px">Wishlist syncs with your Cuberro account while signed in.</div>
-        <div class="list-section">App</div>
-        <div class="link"><span class="ico">ⓘ</span><div>Build<div class="sub">Version 1.0 (5)</div></div></div>
-        <div class="link"><span class="ico">↺</span><div style="color:var(--accent-deep)">Replay onboarding</div></div>
-      </div>
-      <div class="tabbar chrome" data-active="account"></div>
-    </div>
-
-    <!-- My account (native) · loading -->
-    <div class="screen" id="myaccount-loading">
-      <div class="nav-inline chrome"><span class="back" data-go="account-in">‹ Account</span>My account</div>
-      <div class="empty">
-        <div class="spinner"></div>
-        <div>Loading your account…</div>
-        <div class="sub">GET /users/me (preview opens the loaded screen in a moment)</div>
-      </div>
-      <div class="tabbar chrome" data-active="account"></div>
-    </div>
-
-    <!-- My account (native) · loaded -->
-    <div class="screen" id="myaccount">
-      <div class="nav-inline chrome">
-        <span class="back" data-go="account-in">‹ Account</span>My account
-        <span data-go="myaccount-edit" style="position:absolute;right:14px;color:var(--accent-deep);font-size:0.9rem">Edit</span>
-      </div>
-      <div class="scroll">
-        <div class="scroll-hint">↕ scroll · pull to refresh</div>
-        <div class="profile-card">
-          <div class="avatar">AP</div>
-          <div style="min-width:0">
-            <div style="font-weight:700">Alex Parent</div>
-            <div class="sub" style="font-size:0.8rem">alex@email.com</div>
+        <!-- Product line item -->
+        <div class="bag-item">
+          <div class="bag-thumb">
+            <img src="https://cuberro.com/shop-tiles/toys.webp" alt="" />
+          </div>
+          <div class="bag-meta">
+            <div class="title">Kids Adjustable Height Scooter</div>
+            <div class="variant">Pink</div>
+            <div class="variant" style="color:var(--teal)">In stock</div>
+            <div style="font-size:0.8rem;color:var(--text);margin-top:6px">£39.00</div>
+            <div class="bag-qty-row">
+              <span class="qty-box">Qty: 1</span>
+              <span style="font-size:0.84rem;color:var(--text);font-weight:500">£39.00</span>
+            </div>
           </div>
         </div>
 
-        <div class="list-section">Details</div>
-        <div class="kv">
-          <div><span>Name</span><span class="v">Alex Parent</span></div>
-          <div><span>Email</span><span class="v">alex@email.com</span></div>
-          <div><span>Phone</span><span class="v">+44 7700 900123</span></div>
-          <div class="action" data-go="myaccount-edit">✎&nbsp; Edit details</div>
+        <!-- Discount code section -->
+        <div style="margin-top:16px">
+          <div style="font-size:0.74rem;font-weight:500;color:var(--text)">Discount code</div>
+          <div class="discount-row">
+            <div class="discount-box">
+              <span>WELCOME10</span>
+              <span style="color:var(--teal);font-size:0.72rem">-£4.00</span>
+            </div>
+            <div class="discount-tag">Applied</div>
+          </div>
         </div>
 
-        <div class="list-section">Shopping</div>
-        <div class="link" data-go="orders"><span class="ico">📦</span><div>Orders</div><span class="chev">›</span></div>
-        <div class="link" data-go="wishlist"><span class="ico">♡</span><div>Wishlist</div></div>
-
-        <div class="list-section">More</div>
-        <div class="link" data-go="web-addresses"><span class="ico">📍</span><div>Addresses<div class="sub">Delivery and billing addresses</div></div><span class="chev">›</span></div>
-        <div class="link" data-go="web-addresses"><span class="ico">💳</span><div>Payment methods<div class="sub">Saved cards</div></div><span class="chev">›</span></div>
-        <div class="link" data-go="web-addresses"><span class="ico">🔒</span><div>Profile &amp; password<div class="sub">Change your password and preferences</div></div><span class="chev">›</span></div>
-        <div class="link" data-go="web-addresses"><span class="ico">🎁</span><div>My baby list<div class="sub">Your registry on cuberro.com</div></div><span class="chev">›</span></div>
-        <div class="sub" style="margin:6px 4px 0">These sections open cuberro.com, already signed in.</div>
+        <!-- Summary box (matches website In My Bag summary) -->
+        <div class="summary-box">
+          <div class="sum-line"><span>Sub-total:</span><span>£39.00</span></div>
+          <div class="sum-line"><span>Delivery:</span><span>£4.00</span></div>
+          <div class="sum-line" style="color:var(--teal)"><span>Discount (WELCOME10):</span><span>-£4.00</span></div>
+          <div class="sum-line total"><span>Total:</span><span>£39.00</span></div>
+          <div class="sub" style="margin:10px 0 14px;font-size:0.7rem">
+            Payment status: Paid · Free delivery over £60 on eligible orders.
+          </div>
+          <button class="btn-primary" type="button" style="text-transform:none;letter-spacing:.03em;font-weight:500" data-go="web-addresses">Open in website account</button>
+          <div style="text-align:center;margin-top:12px;font-size:0.78rem;color:var(--text)" data-go="orders">Track parcel</div>
+        </div>
       </div>
-      <div class="tabbar chrome" data-active="account"></div>
+      <div class="tabbar chrome" data-active="orders"></div>
     </div>
 
-    <!-- My account (native) · error -->
-    <div class="screen" id="myaccount-error">
-      <div class="nav-inline chrome"><span class="back" data-go="account-in">‹ Account</span>My account</div>
-      <div class="error-box">
-        <div style="font-size:1.8rem">⚠︎</div>
-        <div style="font-weight:700">Couldn’t load your account</div>
-        <div class="sub" style="font-size:0.8rem">The network connection was lost.</div>
-        <button class="cta" type="button" style="width:auto;padding:10px 22px;background:var(--accent-deep)" data-go="myaccount-loading">Retry</button>
-      </div>
-      <div class="tabbar chrome" data-active="account"></div>
-    </div>
-
-    <!-- Edit details sheet -->
-    <div class="screen" id="myaccount-edit">
-      <div class="sheet-chrome chrome">
-        <span style="color:var(--accent-deep);font-weight:600" data-go="myaccount">Cancel</span>
-        <span>Edit details</span>
-        <span style="color:var(--accent-deep);font-weight:700" data-go="myaccount">Save</span>
+    <!-- 8. Account (signed out) -->
+    <div class="screen" id="account">
+      <div class="nav-bar chrome">
+        <span class="left"></span>
+        <span class="title">Account</span>
+        <span class="right"></span>
       </div>
       <div class="scroll">
-        <div class="form">
+        <div class="cream-banner">
+          <div style="font-family:var(--font-serif);font-size:1.3rem;color:var(--text)">Cuberro</div>
+          <div class="sub" style="margin-top:4px">Sign in to view your orders, wishlist, and saved addresses.</div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button class="btn-primary" type="button" data-go="login">Sign in</button>
+            <button class="btn-outline" type="button" data-go="web-addresses">Create</button>
+          </div>
+        </div>
+
+        <div class="kicker">Support</div>
+        <div class="card-group">
+          <div class="ed-row"><span class="ico">✉</span><span>Contact support</span><span class="chev">›</span></div>
+          <div class="ed-row"><span class="ico">?</span><span>Help &amp; FAQ</span><span class="chev">›</span></div>
+          <div class="ed-row"><span class="ico">📦</span><span>Delivery &amp; returns</span><span class="chev">›</span></div>
+          <div class="ed-row"><span class="ico">📅</span><div>Book nursery styling<div class="sub">Virtual 1:1 advisory</div></div><span class="chev">›</span></div>
+          <div class="ed-row danger"><span class="ico">🗑</span><div>Delete account<div class="sub">Request removal of your account</div></div><span class="chev">›</span></div>
+        </div>
+
+        <div class="kicker">App</div>
+        <div class="card-group">
+          <div class="ed-row"><span>Build</span><span class="val">Version 1.0 (7)</span></div>
+          <div class="ed-row" data-go="onboarding"><span style="color:var(--teal);font-weight:500">Replay onboarding</span><span class="chev">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar chrome" data-active="account"></div>
+    </div>
+
+    <!-- 8b. Account (signed in) -->
+    <div class="screen" id="account-in">
+      <div class="nav-bar chrome">
+        <span class="left"></span>
+        <span class="title">Account</span>
+        <span class="right"></span>
+      </div>
+      <div class="scroll">
+        <div class="cream-banner" style="display:flex;align-items:center;gap:12px">
+          <div class="avatar">AP</div>
+          <div style="min-width:0">
+            <div style="font-weight:600;font-size:0.95rem;color:var(--text)">Alex Parent</div>
+            <div class="sub">alex@cuberro.com</div>
+          </div>
+        </div>
+
+        <div class="kicker">Account</div>
+        <div class="card-group">
+          <div class="ed-row" data-go="orders"><span class="ico">📦</span><span>Orders</span><span class="chev">›</span></div>
+          <div class="ed-row" data-go="myaccount"><span class="ico">👤</span><div>My account<div class="sub">Profile, addresses, and more</div></div><span class="chev">›</span></div>
+          <div class="ed-row danger" data-go="account"><span class="ico">⎋</span><span>Sign out</span></div>
+        </div>
+
+        <div class="kicker">Support</div>
+        <div class="card-group">
+          <div class="ed-row"><span class="ico">✉</span><span>Contact support</span><span class="chev">›</span></div>
+          <div class="ed-row"><span class="ico">?</span><span>Help &amp; FAQ</span><span class="chev">›</span></div>
+          <div class="ed-row"><span class="ico">📦</span><span>Delivery &amp; returns</span><span class="chev">›</span></div>
+          <div class="ed-row"><span class="ico">📅</span><div>Book nursery styling<div class="sub">Virtual 1:1 advisory</div></div><span class="chev">›</span></div>
+          <div class="ed-row danger"><span class="ico">🗑</span><div>Delete account<div class="sub">Request removal of your account</div></div><span class="chev">›</span></div>
+        </div>
+
+        <div class="sub" style="margin:12px 2px 0">Wishlist syncs with your Cuberro account while signed in.</div>
+      </div>
+      <div class="tabbar chrome" data-active="account"></div>
+    </div>
+
+    <!-- 9. Sign In (matches cuberro.com/account/login) -->
+    <div class="screen" id="login">
+      <div class="nav-bar chrome">
+        <span class="left" data-go="account">Close</span>
+        <span class="title serif">Cuberro</span>
+        <span class="right"></span>
+      </div>
+      <div class="scroll">
+        <div style="font-size:1.1rem;font-weight:400;color:var(--text);margin-top:2px">Sign in to your Account</div>
+
+        <div class="auth-seg" id="auth-seg">
+          <button type="button" class="on" data-mode="email">Email</button>
+          <button type="button" data-mode="mobile">Mobile</button>
+        </div>
+
+        <div class="auth-input-wrap">
+          <input id="login-id" type="email" placeholder="Email address" />
+        </div>
+        <div class="auth-input-wrap">
+          <input id="login-pw" type="password" placeholder="Password" />
+          <span class="auth-show" id="toggle-pw">Show</span>
+        </div>
+
+        <div style="text-align:right;margin:-4px 0 16px">
+          <span style="font-size:0.74rem;color:var(--muted)" data-go="web-addresses">Forgotten password?</span>
+        </div>
+
+        <button class="auth-teal-btn" type="button" data-go="account-in">Sign In</button>
+
+        <!-- Join the family / Create account box -->
+        <div class="join-box">
+          <div style="font-size:0.78rem;color:var(--text);margin-bottom:10px">Want to join the family &amp; create your account?</div>
+          <div class="auth-input-wrap" style="margin-bottom:10px">
+            <input type="tel" placeholder="Mobile number (e.g. 07123 456789)" />
+          </div>
+          <button class="auth-teal-btn" type="button" data-go="web-addresses">Create your account</button>
+          <ul class="check-list">
+            <li>View &amp; manage your orders</li>
+            <li>Track your current orders in real-time</li>
+            <li>Make payments and manage your balances 24/7</li>
+            <li>Customise your profile for a more personal experience</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. My Account -->
+    <div class="screen" id="myaccount">
+      <div class="nav-bar chrome">
+        <span class="left" data-go="account-in">‹ Account</span>
+        <span class="title">My account</span>
+        <span class="right" data-go="myaccount-edit">Edit</span>
+      </div>
+      <div class="scroll">
+        <div class="cream-banner" style="display:flex;align-items:center;gap:12px">
+          <div class="avatar">AP</div>
+          <div>
+            <div style="font-weight:600;font-size:0.95rem">Alex Parent</div>
+            <div class="sub">alex@cuberro.com</div>
+          </div>
+        </div>
+
+        <div class="kicker">Details</div>
+        <div class="card-group">
+          <div class="ed-row"><span>Name</span><span class="val">Alex Parent</span></div>
+          <div class="ed-row"><span>Email</span><span class="val">alex@cuberro.com</span></div>
+          <div class="ed-row"><span>Phone</span><span class="val">+44 7700 900123</span></div>
+          <div class="ed-row" data-go="myaccount-edit"><span class="ico">✎</span><span style="color:var(--teal);font-weight:500">Edit details</span><span class="chev">›</span></div>
+        </div>
+
+        <div class="kicker">Shopping</div>
+        <div class="card-group">
+          <div class="ed-row" data-go="orders"><span class="ico">📦</span><span>Orders</span><span class="chev">›</span></div>
+          <div class="ed-row" data-go="wishlist"><span class="ico">♡</span><span>Wishlist</span><span class="chev">›</span></div>
+        </div>
+
+        <div class="kicker">More</div>
+        <div class="card-group">
+          <div class="ed-row" data-go="web-addresses"><span class="ico">📍</span><div>Addresses<div class="sub">Delivery and billing addresses</div></div><span class="chev">›</span></div>
+          <div class="ed-row" data-go="web-addresses"><span class="ico">💳</span><div>Payment methods<div class="sub">Saved cards</div></div><span class="chev">›</span></div>
+          <div class="ed-row" data-go="web-addresses"><span class="ico">🔒</span><div>Profile &amp; password<div class="sub">Change password and preferences</div></div><span class="chev">›</span></div>
+          <div class="ed-row" data-go="web-addresses"><span class="ico">🎁</span><div>My baby list<div class="sub">Your registry on cuberro.com</div></div><span class="chev">›</span></div>
+        </div>
+        <div class="sub" style="margin:8px 2px 0">These sections open cuberro.com, already signed in.</div>
+      </div>
+      <div class="tabbar chrome" data-active="account"></div>
+    </div>
+
+    <!-- 10b. Edit Details -->
+    <div class="screen" id="myaccount-edit">
+      <div class="nav-bar chrome">
+        <span class="left" data-go="myaccount">Cancel</span>
+        <span class="title">Edit details</span>
+        <span class="right" data-go="myaccount">Save</span>
+      </div>
+      <div class="scroll">
+        <div class="field">
           <label>Full name</label>
           <input type="text" value="Alex Parent" />
+        </div>
+        <div class="field">
           <label>Phone</label>
           <input type="tel" value="+44 7700 900123" />
         </div>
-        <p class="sub" style="margin:10px 4px">Your email is used to sign in and can’t be changed here.</p>
-        <p class="sub" style="margin:4px">Save → PATCH /users/me</p>
+        <div class="sub" style="margin-bottom:16px">Your email is used to sign in and can’t be changed here.</div>
+        <button class="btn-primary" type="button" data-go="myaccount">Save changes</button>
       </div>
     </div>
 
-    <!-- Web view: account section, signed in via shared session -->
+    <!-- Web: Addresses -->
     <div class="screen" id="web-addresses">
       <div class="webview-bar chrome">
-        <span class="toolbar-right"><span data-go="myaccount">‹</span> <span style="opacity:.35">›</span></span>
-        <span style="flex:1;text-align:center">Addresses</span>
-        <span class="toolbar-right">⋯</span>
+        <span style="color:var(--teal)" data-go="myaccount">‹</span>
+        <span>Addresses</span>
+        <span style="color:var(--teal)">⋯</span>
       </div>
-      <div class="progress chrome"><span style="width:100%"></span></div>
       <div class="webview-body">
-        <div class="site">
-          <div class="site-utility"><span>GB · £</span><span>Free UK delivery over £50</span><span>Contact</span></div>
-          <div class="chip">✓ Signed in automatically (app session shared)</div>
-          <h3>My addresses</h3>
-          <div class="site-card"><strong>Home</strong> · Default<br>12 Rose Lane<br>London, SW1A 1AA</div>
-          <div class="site-card"><strong>Work</strong><br>5 Market Street<br>Manchester, M1 1AE</div>
-          <div class="site-card" style="text-align:center;color:#2d826c">＋ Add address</div>
-          <p class="sub" style="margin-top:12px">Before: this page bounced to the website login (the App Review bug).</p>
-        </div>
+        <div class="site-utility"><span>GB · £</span><span>Free UK delivery over £50</span><span>Contact</span></div>
+        <div class="chip">✓ Signed in automatically</div>
+        <h3 style="margin:0 0 10px;font-size:0.95rem">My addresses</h3>
+        <div class="site-card"><strong>Home</strong> · Default<br>12 Rose Lane<br>London, SW1A 1AA</div>
+        <div class="site-card"><strong>Work</strong><br>5 Market Street<br>Manchester, M1 1AE</div>
       </div>
       <div class="tabbar chrome" data-active="account"></div>
     </div>
 
-    <!-- Web view: website chrome with Google Play removed -->
+    <!-- Web: Google Play hidden -->
     <div class="screen" id="web-footer">
       <div class="webview-bar chrome">
-        <span class="toolbar-right"><span>‹</span> <span style="opacity:.35">›</span></span>
-        <span style="flex:1;text-align:center">Cuberro</span>
-        <span class="toolbar-right">⋯</span>
+        <span style="color:var(--teal)" data-go="shop">‹</span>
+        <span>Cuberro</span>
+        <span style="color:var(--teal)">⋯</span>
       </div>
-      <div class="progress chrome"><span style="width:100%"></span></div>
       <div class="webview-body" id="web-footer-body">
-        <div class="site">
-          <div class="site-utility">
-            <span>GB · £</span><span>Free UK delivery over £50</span>
-            <span><span class="removed">▶ Google Play&nbsp;</span>Contact</span>
+        <div class="site-utility">
+          <span>GB · £</span><span>Free UK delivery over £50</span>
+          <span><span class="removed">▶ Google Play&nbsp;</span>Contact</span>
+        </div>
+        <h3 style="margin:0 0 10px;font-size:0.95rem">Pushchairs &amp; Travel</h3>
+        <div class="site-card">Website content…</div>
+        <div class="site-footer">
+          <div class="removed block">
+            <div style="font-weight:700;text-transform:uppercase;font-size:.6rem;margin-bottom:6px">Download Our App</div>
+            <span class="store-badge">▦ QR</span><span class="store-badge">App Store</span><span class="store-badge">▶ Google Play</span>
+            <div style="height:10px"></div>
           </div>
-          <h3>Pushchairs &amp; Travel</h3>
-          <div class="site-card">Website content…</div>
-          <p style="height:60px;color:#ccc;text-align:center">↓ scroll to footer</p>
-          <div class="site-footer">
-            <div class="removed block">
-              <div class="label">Download Our App</div>
-              <span class="store-badge">▦ QR</span><span class="store-badge"> App Store</span><span class="store-badge">▶ Google Play</span>
-              <div style="height:10px"></div>
-            </div>
-            <div class="label">Trust and certifications</div>
-            <div>CE · UKCA</div>
-            <div style="margin-top:10px">© Cuberro Ltd. · Privacy · Terms</div>
-          </div>
+          <div style="font-weight:700;text-transform:uppercase;font-size:.6rem;margin-bottom:4px">Trust and certifications</div>
+          <div>CE · UKCA</div>
+          <div style="margin-top:8px">© Cuberro Ltd. · Privacy · Terms</div>
         </div>
         <button class="toggle-removed" type="button" id="toggle-removed">Show what the app hides</button>
       </div>
@@ -833,96 +1049,107 @@
       ["Nursery Interiors", "https://cuberro.com/shop-tiles/nursery-interiors.webp"],
     ];
 
-    function tileHTML(list, limit) {
+    function catHTML(list, limit) {
       return list.slice(0, limit || list.length).map(([t, src]) => `
-        <div class="tile">
-          <img src="${src}" alt="" />
+        <div class="cat-card" data-go="grid">
+          <div class="img-box"><img src="${src}" alt="" /></div>
           <div class="label">${t}</div>
         </div>
       `).join("");
     }
-
-    document.getElementById("home-cats").innerHTML = tileHTML(cats, 6);
-    document.getElementById("shop-cats").innerHTML = tileHTML(cats);
+    document.getElementById("home-cats").innerHTML = catHTML(cats, 6);
+    document.getElementById("shop-cats").innerHTML = catHTML(cats);
 
     const products = [
-      ["NILONI Pushchair", "£149.00", cats[0][1]],
-      ["Travel System Bundle", "£289.00", cats[0][1]],
-      ["Compact Stroller", "£119.00", cats[0][1]],
-      ["Rain Cover Set", "£24.00", cats[0][1]],
-      ["Footmuff", "£39.00", cats[0][1]],
-      ["Adapter Clips", "£18.00", cats[0][1]],
+      ["Baby Pushchair", "Dark Khaki", "£49.00", "£69.00", "New", cats[0][1]],
+      ["Baby Carrier for Daily Travel", "Grey", "£40.00", "", "New", cats[0][1]],
+      ["Travel System Bundle", "Sage", "£289.00", "", "", cats[1][1]],
+      ["Compact Stroller", "Oatmeal", "£119.00", "", "", cats[2][1]],
     ];
-    document.getElementById("products").innerHTML = products.map(([name, price, src]) => `
-      <div class="tile product-card">
-        <img src="${src}" alt="" />
-        <div class="label">${name}</div>
-        <div class="price">${price}</div>
+    document.getElementById("products").innerHTML = products.map(([name, variant, price, was, badge, src]) => `
+      <div class="prod-card">
+        <div class="img-box">
+          <img src="${src}" alt="" />
+          ${badge ? `<span class="prod-badge">${badge}</span>` : ""}
+        </div>
+        <div class="info">
+          <div class="name">${name}</div>
+          <div class="variant">${variant}</div>
+          <div class="price">${price}${was ? `<span class="was">${was}</span>` : ""}</div>
+        </div>
       </div>
     `).join("");
 
     const wishlistItems = [
-      ["NILONI Baby Pushchair – Grey", "£149.00", cats[0][1], "cloud"],
-      ["3-in-1 Convertible Cot Bed", "Price unavailable", cats[1][1], "cloud"],
-      ["3-in-1 Baby High Chair", "£69.02", cats[2][1], "cloud"],
-      ["Foldable Baby Bath Tub", "£29.00", cats[4][1], "cloud"],
+      ["NILONI Baby Pushchair – Grey", "£149.00", cats[0][1]],
+      ["3-in-1 Convertible Cot Bed", "£299.00", cats[1][1]],
+      ["3-in-1 Baby High Chair", "£69.02", cats[2][1]],
     ];
-    document.getElementById("wishlist-rows").insertAdjacentHTML("beforeend", wishlistItems.map(([name, price, src, sync]) => `
-      <div class="row">
-        <img class="thumb" src="${src}" alt="" />
-        <div>
-          <div class="name">${name}</div>
-          <div class="price">${price}</div>
-          <div class="meta">${sync === "cloud" ? "Synced · swipe to remove" : "Local only"}</div>
+    document.getElementById("wishlist-rows").innerHTML = wishlistItems.map(([name, price, src]) => `
+      <div class="wl-card">
+        <img src="${src}" alt="" />
+        <div style="min-width:0">
+          <div style="font-size:0.8rem;font-weight:500;color:var(--text)">${name}</div>
+          <div style="font-size:0.78rem;font-weight:600;color:var(--teal);margin-top:2px">${price}</div>
+          <div class="sub" style="font-size:0.68rem;margin-top:2px">Saved 4 Dec 2026 · synced</div>
         </div>
+        <span class="rm">✕</span>
       </div>
-    `).join(""));
+    `).join("");
 
     const tabLabels = [
       ["home", "⌂", "Home"],
       ["shop", "👜", "Shop"],
       ["wishlist", "♡", "Wishlist"],
       ["orders", "📦", "Orders"],
-      ["account", "👤", "Account"],
+      ["account-in", "👤", "Account"],
     ];
     document.querySelectorAll(".tabbar[data-active]").forEach(bar => {
       const active = bar.dataset.active;
-      bar.innerHTML = tabLabels.map(([id, icon, label]) => {
-        const badge = id === "wishlist" && active === "wishlist" ? '<span class="badge">4</span>' : "";
-        return `<div class="tab${id === active ? " active" : ""}"><strong>${icon}${badge}</strong>${label}</div>`;
+      bar.innerHTML = tabLabels.map(([target, icon, label]) => {
+        const isOn = (target === active) || (active === "account" && target === "account-in");
+        const badge = label === "Wishlist" ? '<span class="badge">3</span>' : "";
+        return `<div class="tab${isOn ? " active" : ""}" data-go="${target}"><strong>${icon}${badge}</strong>${label}</div>`;
       }).join("");
     });
 
-    let loadingTimer = null;
     function show(id) {
-      clearTimeout(loadingTimer);
-      document.querySelectorAll(".screen-switch button").forEach(b => {
-        b.classList.toggle("active", b.dataset.screen === id);
-      });
+      document.querySelectorAll(".screen-switch button").forEach(b => b.classList.toggle("active", b.dataset.screen === id));
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       const screen = document.getElementById(id);
       if (!screen) return;
       screen.classList.add("active");
-      screen.querySelectorAll(".scroll, .webview-body, .empty, .error-box").forEach(el => {
-        el.scrollTop = 0;
-      });
-      // Simulate /users/me finishing.
-      if (id === "myaccount-loading") {
-        loadingTimer = setTimeout(() => show("myaccount"), 1200);
-      }
+      screen.querySelectorAll(".scroll, .webview-body, .empty").forEach(el => { el.scrollTop = 0; });
     }
 
     document.querySelectorAll(".screen-switch button").forEach(btn => {
       btn.addEventListener("click", () => show(btn.dataset.screen));
     });
-    document.querySelectorAll("[data-go]").forEach(el => {
-      el.addEventListener("click", () => show(el.dataset.go));
+    document.addEventListener("click", e => {
+      const target = e.target.closest("[data-go]");
+      if (target) show(target.dataset.go);
     });
-
     document.getElementById("toggle-removed").addEventListener("click", e => {
       const body = document.getElementById("web-footer-body");
       const on = body.classList.toggle("show-removed");
       e.target.textContent = on ? "Hide removed items (as in app)" : "Show what the app hides";
+    });
+
+    // Email / Mobile toggle & Show password on Sign in screen
+    document.querySelectorAll("#auth-seg button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#auth-seg button").forEach(b => b.classList.remove("on"));
+        btn.classList.add("on");
+        const input = document.getElementById("login-id");
+        input.type = btn.dataset.mode === "mobile" ? "tel" : "email";
+        input.placeholder = btn.dataset.mode === "mobile" ? "Mobile number (e.g. 07123 456789)" : "Email address";
+      });
+    });
+    document.getElementById("toggle-pw").addEventListener("click", e => {
+      const pw = document.getElementById("login-pw");
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      e.target.textContent = show ? "Hide" : "Show";
     });
   </script>
 </body>

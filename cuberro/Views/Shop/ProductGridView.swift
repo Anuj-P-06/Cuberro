@@ -9,6 +9,8 @@ struct ProductGridView: View {
     let title: String
     let query: CatalogQuery
 
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
     @State private var products: [CatalogProduct] = []
     @State private var page = 1
     @State private var totalPages = 1
@@ -18,15 +20,17 @@ struct ProductGridView: View {
     @State private var errorMessage: String?
     @State private var selectedProduct: CatalogProduct?
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 12),
-        GridItem(.flexible(), spacing: 12),
-    ]
+    private var columns: [GridItem] {
+        let count = sizeClass == .regular ? 3 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: count)
+    }
 
     var body: some View {
         Group {
             if isLoading && products.isEmpty {
                 ProgressView("Loading products…")
+                    .font(CuberroTheme.ui(14))
+                    .foregroundStyle(CuberroTheme.textSecondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let errorMessage, products.isEmpty {
                 ContentUnavailableView {
@@ -37,8 +41,8 @@ struct ProductGridView: View {
                     Button("Retry") {
                         Task { await reload() }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(CuberroTheme.accentDeep)
+                    .buttonStyle(CuberroPrimaryButtonStyle())
+                    .frame(maxWidth: 200)
                 }
             } else if products.isEmpty {
                 ContentUnavailableView {
@@ -48,7 +52,7 @@ struct ProductGridView: View {
                 }
             } else {
                 ScrollView {
-                    LazyVGrid(columns: columns, spacing: 14) {
+                    LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
                         ForEach(products) { product in
                             Button {
                                 selectedProduct = product
@@ -64,15 +68,16 @@ struct ProductGridView: View {
                         }
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 8)
+                    .padding(.top, 12)
                     .padding(.bottom, 20)
 
                     if isLoadingMore {
                         ProgressView()
                             .padding(.bottom, 24)
                     } else if total > 0 {
-                        Text("Showing \(products.count) of \(total)")
-                            .font(.caption)
+                        Text("SHOWING \(products.count) OF \(total)")
+                            .font(CuberroTheme.ui(11, weight: .medium))
+                            .tracking(1.0)
                             .foregroundStyle(CuberroTheme.textSecondary)
                             .padding(.bottom, 24)
                     }
@@ -139,76 +144,82 @@ private struct ProductCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topLeading) {
-                CuberroTheme.accent.opacity(0.08)
-
-                AsyncImage(url: product.imageURL) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    case .failure:
-                        Image(systemName: "photo")
-                            .font(.title)
-                            .foregroundStyle(CuberroTheme.textSecondary)
-                    default:
-                        ProgressView()
+            // Strict 3:4 aspect-ratio frame matching cuberro.com (.products-at-cuberro-image-wrap)
+            // so AsyncImage never shifts or stretches grid columns on any device size.
+            Color.clear
+                .aspectRatio(3 / 4, contentMode: .fit)
+                .background(CuberroTheme.surfaceSoft)
+                .overlay {
+                    AsyncImage(url: product.imageURL) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image
+                                .resizable()
+                                .scaledToFill()
+                        case .failure:
+                            Image(systemName: "photo")
+                                .font(.title2)
+                                .foregroundStyle(CuberroTheme.textMuted)
+                        default:
+                            ProgressView()
+                        }
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .frame(height: 150)
                 .clipped()
-
-                if let badge = product.badge, !badge.isEmpty {
-                    Text(badge)
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color(red: 200 / 255, green: 162 / 255, blue: 61 / 255), in: Capsule())
-                        .padding(8)
+                .overlay(alignment: .topLeading) {
+                    if let badge = product.badge, !badge.isEmpty {
+                        Text(badge.uppercased())
+                            .font(CuberroTheme.ui(10, weight: .semibold))
+                            .tracking(0.8)
+                            .foregroundStyle(CuberroTheme.textPrimary)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 4)
+                            .background(Color.white)
+                            .overlay(
+                                Rectangle()
+                                    .strokeBorder(CuberroTheme.border, lineWidth: 1)
+                            )
+                            .padding(8)
+                    }
                 }
-            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(product.name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(CuberroTheme.ui(13, weight: .medium))
                     .foregroundStyle(CuberroTheme.textPrimary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, minHeight: 36, alignment: .topLeading)
 
-                if let variant = product.variant, !variant.isEmpty {
-                    Text(variant)
-                        .font(.caption)
-                        .foregroundStyle(CuberroTheme.textSecondary)
-                        .lineLimit(1)
-                }
+                Text(product.variant?.isEmpty == false ? (product.variant ?? " ") : " ")
+                    .font(CuberroTheme.ui(11))
+                    .foregroundStyle(CuberroTheme.textSecondary)
+                    .lineLimit(1)
 
                 HStack(spacing: 6) {
                     Text(product.formattedPrice)
-                        .font(.subheadline.weight(.bold))
+                        .font(CuberroTheme.ui(14, weight: .semibold))
                         .foregroundStyle(CuberroTheme.accentDeep)
 
                     if let was = product.formattedWasPrice {
                         Text(was)
-                            .font(.caption)
-                            .foregroundStyle(CuberroTheme.textSecondary)
+                            .font(CuberroTheme.ui(12))
+                            .foregroundStyle(CuberroTheme.textMuted)
                             .strikethrough()
                     }
                 }
+                .padding(.top, 2)
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(CuberroTheme.surface)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .top)
+        .clipShape(RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+            RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous)
+                .strokeBorder(CuberroTheme.border, lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(product.name), \(product.formattedPrice)")
     }

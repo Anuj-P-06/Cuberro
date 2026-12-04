@@ -23,7 +23,8 @@ struct cuberroApp: App {
                 .environment(tabs)
                 .environment(storeSettings)
                 .environment(auth)
-                .tint(CuberroTheme.accent)
+                .tint(CuberroTheme.accentDeep)
+                .preferredColorScheme(.light)
                 .task {
                     await storeSettings.loadIfNeeded()
                     await auth.bootstrap()

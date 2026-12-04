@@ -6,70 +6,74 @@
 import SwiftUI
 
 struct ShopView: View {
-    private let columns = [
-        GridItem(.flexible(), spacing: 14),
-        GridItem(.flexible(), spacing: 14)
-    ]
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var searchText = ""
     @State private var searchQuery: CatalogQuery?
     @State private var imageRefreshToken = UUID()
 
+    private var columns: [GridItem] {
+        let count = sizeClass == .regular ? 3 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: 12), count: count)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Find their everyday essentials")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(CuberroTheme.textSecondary)
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("FIND THEIR EVERYDAY ESSENTIALS")
+                            .font(CuberroTheme.ui(11, weight: .medium))
+                            .italic()
+                            .tracking(1.3)
+                            .foregroundStyle(CuberroTheme.terracotta)
 
-                    Text("Shop by category")
-                        .font(.largeTitle.weight(.bold))
-                        .foregroundStyle(CuberroTheme.textPrimary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 4)
-
-                NavigationLink {
-                    ProductGridView(
-                        title: "All products",
-                        query: CatalogQuery()
-                    )
-                } label: {
-                    HStack {
-                        Text("View all products")
-                            .font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
+                        Text("Shop by category")
+                            .font(CuberroTheme.ui(24, weight: .medium))
+                            .foregroundStyle(CuberroTheme.textPrimary)
                     }
-                    .foregroundStyle(CuberroTheme.accentDeep)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                    .background(CuberroTheme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(CuberroTheme.accent.opacity(0.25), lineWidth: 1)
-                    )
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
 
-                LazyVGrid(columns: columns, spacing: 14) {
-                    ForEach(ShopCategory.all) { category in
-                        NavigationLink(value: category) {
-                            CategoryTile(category: category, refreshToken: imageRefreshToken)
+                    NavigationLink {
+                        ProductGridView(
+                            title: "All products",
+                            query: CatalogQuery()
+                        )
+                    } label: {
+                        HStack {
+                            Text("VIEW ALL PRODUCTS")
+                                .font(CuberroTheme.ui(12, weight: .semibold))
+                                .tracking(1.2)
+                            Spacer()
+                            Image(systemName: "arrow.right")
+                                .font(.caption.weight(.semibold))
                         }
-                        .buttonStyle(.plain)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 13)
+                        .background(
+                            CuberroTheme.charcoal,
+                            in: RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous)
+                        )
                     }
+                    .buttonStyle(.plain)
+
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(ShopCategory.all) { category in
+                            NavigationLink(value: category) {
+                                CategoryTile(category: category, refreshToken: imageRefreshToken)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.horizontal, 16)
             }
             .background(CuberroTheme.background.ignoresSafeArea())
             .navigationTitle("Shop")
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, prompt: "Search Cuberro")
             .onSubmit(of: .search, submitSearch)
             .refreshable {
@@ -103,51 +107,50 @@ private struct CategoryTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-                CuberroTheme.accent.opacity(0.12)
-
-                AsyncImage(url: category.imageURL) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    case .failure:
-                        VStack(spacing: 6) {
-                            Image(systemName: "photo")
-                                .font(.title2)
-                            Text(category.title)
-                                .font(.caption2)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
+            Color.clear
+                .aspectRatio(4 / 3, contentMode: .fit)
+                .background(CuberroTheme.surfaceSoft)
+                .overlay {
+                    AsyncImage(url: category.imageURL) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image
+                                .resizable()
+                                .scaledToFill()
+                        case .failure:
+                            VStack(spacing: 6) {
+                                Image(systemName: "photo")
+                                    .font(.title3)
+                                Text(category.title)
+                                    .font(CuberroTheme.ui(11))
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(2)
+                            }
+                            .foregroundStyle(CuberroTheme.textMuted)
+                            .padding(8)
+                        default:
+                            ProgressView()
                         }
-                        .foregroundStyle(CuberroTheme.textSecondary)
-                        .padding(8)
-                    default:
-                        ProgressView()
                     }
+                    .id(refreshToken)
                 }
-                .id(refreshToken)
-            }
-            .frame(height: 120)
-            .clipped()
+                .clipped()
 
             Text(category.title)
-                .font(.subheadline.weight(.semibold))
+                .font(CuberroTheme.ui(13, weight: .medium))
                 .foregroundStyle(CuberroTheme.textPrimary)
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 11)
+                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
                 .background(CuberroTheme.surface)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+            RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous)
+                .strokeBorder(CuberroTheme.border, lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.04), radius: 8, y: 3)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(category.title)
     }

@@ -27,9 +27,16 @@ final class AuthStore {
 
     @MainActor
     func login(email: String, password: String) async -> Bool {
-        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedEmail.isEmpty, !password.isEmpty else {
-            errorMessage = "Enter your email and password."
+        await login(identifier: email, isMobile: false, password: password)
+    }
+
+    @MainActor
+    func login(identifier: String, isMobile: Bool, password: String) async -> Bool {
+        let trimmed = identifier.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !password.isEmpty else {
+            errorMessage = isMobile
+                ? "Enter your mobile number and password."
+                : "Enter your email and password."
             return false
         }
 
@@ -38,7 +45,11 @@ final class AuthStore {
         defer { isLoading = false }
 
         do {
-            let body = LoginBody(email: trimmedEmail, password: password)
+            let body = LoginBody(
+                email: isMobile ? nil : trimmed,
+                phone: isMobile ? trimmed : nil,
+                password: password
+            )
             let payload: AuthSessionPayload = try await StorefrontAPI.post(
                 "auth/login",
                 body: body,
@@ -227,7 +238,8 @@ final class AuthStore {
     }
 
     private struct LoginBody: Encodable {
-        let email: String
+        let email: String?
+        let phone: String?
         let password: String
     }
 

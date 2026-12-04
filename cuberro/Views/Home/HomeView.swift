@@ -8,11 +8,12 @@ import SwiftUI
 struct HomeView: View {
     @Environment(StoreSettingsStore.self) private var storeSettings
     @Environment(AppTabRouter.self) private var tabs
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 12),
-        GridItem(.flexible(), spacing: 12),
-    ]
+    private var columns: [GridItem] {
+        let count = sizeClass == .regular ? 3 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: 12), count: count)
+    }
 
     var body: some View {
         NavigationStack {
@@ -20,12 +21,39 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     heroBlock
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Shop by category")
-                            .font(.title2.weight(.bold))
-                            .foregroundStyle(CuberroTheme.textPrimary)
-                            .padding(.horizontal, 20)
-                            .padding(.top, 22)
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("CURATED FOR YOUR FAMILY")
+                                .font(CuberroTheme.ui(11, weight: .medium))
+                                .italic()
+                                .tracking(1.3)
+                                .foregroundStyle(CuberroTheme.terracotta)
+
+                            HStack(alignment: .firstTextBaseline) {
+                                Text("Shop by category")
+                                    .font(CuberroTheme.ui(22, weight: .medium))
+                                    .foregroundStyle(CuberroTheme.textPrimary)
+
+                                Spacer(minLength: 8)
+
+                                Button {
+                                    tabs.selectedTab = .shop
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Text("View all")
+                                        Image(systemName: "arrow.right")
+                                            .font(.system(size: 10, weight: .semibold))
+                                    }
+                                    .font(CuberroTheme.ui(12, weight: .medium))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(CuberroTheme.charcoal, in: Capsule())
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 22)
 
                         LazyVGrid(columns: columns, spacing: 12) {
                             ForEach(ShopCategory.all.prefix(6)) { category in
@@ -35,34 +63,16 @@ struct HomeView: View {
                                 .buttonStyle(.plain)
                             }
                         }
-                        .padding(.horizontal, 20)
-
-                        Button {
-                            tabs.selectedTab = .shop
-                        } label: {
-                            HStack {
-                                Text("View all categories")
-                                    .font(.subheadline.weight(.semibold))
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
-                            }
-                            .foregroundStyle(CuberroTheme.accentDeep)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 12)
-                            .background(CuberroTheme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .strokeBorder(CuberroTheme.accent.opacity(0.25), lineWidth: 1)
-                            )
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 20)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 24)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(CuberroTheme.background)
+                    .background(CuberroTheme.creamSoft)
+                    .overlay(alignment: .top) { CuberroDivider() }
+                    .overlay(alignment: .bottom) { CuberroDivider() }
 
                     TrustCertificationsSection()
+                    CuberroDivider()
                     TrustpilotSection()
                 }
             }
@@ -71,7 +81,8 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text("Cuberro")
-                        .font(.system(.headline, design: .serif).weight(.semibold))
+                        .font(CuberroTheme.serif(21))
+                        .foregroundStyle(CuberroTheme.textPrimary)
                 }
             }
             .navigationDestination(for: ShopCategory.self) { category in
@@ -95,47 +106,47 @@ struct HomeView: View {
 
             LinearGradient(
                 colors: [
-                    .black.opacity(0.15),
-                    .black.opacity(0.55),
+                    .black.opacity(0.12),
+                    .black.opacity(0.58),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
             )
             .allowsHitTesting(false)
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Made for every")
-                        .font(.title2.weight(.semibold))
+                        .font(CuberroTheme.ui(21, weight: .medium))
                     Text("little milestone")
-                        .font(.system(size: 28, weight: .medium, design: .serif).italic())
+                        .font(CuberroTheme.serif(28, italic: true))
                 }
                 .foregroundStyle(.white)
 
                 Text("Thoughtfully chosen essentials for your baby’s everyday adventures.")
-                    .font(.subheadline)
+                    .font(CuberroTheme.ui(14))
                     .foregroundStyle(.white.opacity(0.92))
                     .fixedSize(horizontal: false, vertical: true)
 
                 Button {
                     tabs.selectedTab = .shop
                 } label: {
-                    Text("Discover Cuberro")
-                        .font(.subheadline.weight(.semibold))
+                    Text("DISCOVER CUBERRO")
+                        .font(CuberroTheme.ui(12, weight: .semibold))
+                        .tracking(1.1)
                         .foregroundStyle(CuberroTheme.textPrimary)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 11)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        .background(.white, in: RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous))
                 }
-                .padding(.top, 4)
+                .padding(.top, 6)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 22)
-            .frame(maxWidth: 320, alignment: .leading)
+            .padding(.bottom, 24)
+            .frame(maxWidth: 360, alignment: .leading)
         }
         .frame(maxWidth: .infinity)
-        .frame(minHeight: 360, idealHeight: 420)
-        .frame(height: 420)
+        .frame(height: sizeClass == .regular ? 460 : 380)
         .clipped()
         .background(Color(red: 26 / 255, green: 26 / 255, blue: 26 / 255))
     }
@@ -146,33 +157,37 @@ private struct CategoryChip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-                CuberroTheme.accent.opacity(0.12)
-                AsyncImage(url: category.imageURL) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().scaledToFill()
-                    default:
-                        Image(systemName: "photo")
-                            .foregroundStyle(CuberroTheme.textSecondary)
+            Color.clear
+                .aspectRatio(4 / 3, contentMode: .fit)
+                .background(CuberroTheme.surfaceSoft)
+                .overlay {
+                    AsyncImage(url: category.imageURL) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image
+                                .resizable()
+                                .scaledToFill()
+                        default:
+                            Image(systemName: "photo")
+                                .foregroundStyle(CuberroTheme.textMuted)
+                        }
                     }
                 }
-            }
-            .frame(height: 88)
-            .clipped()
+                .clipped()
 
             Text(category.title)
-                .font(.caption.weight(.semibold))
+                .font(CuberroTheme.ui(13, weight: .medium))
                 .foregroundStyle(CuberroTheme.textPrimary)
                 .lineLimit(2)
-                .padding(10)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
                 .background(CuberroTheme.surface)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+            RoundedRectangle(cornerRadius: CuberroTheme.radius, style: .continuous)
+                .strokeBorder(CuberroTheme.border, lineWidth: 1)
         )
     }
 }

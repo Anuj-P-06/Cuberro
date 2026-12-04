@@ -50,6 +50,8 @@ struct MyAccountView: View {
                 }
             } else if auth.user == nil && auth.isRefreshingProfile {
                 ProgressView("Loading your account…")
+                    .font(CuberroTheme.ui(14))
+                    .foregroundStyle(CuberroTheme.textSecondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if auth.user == nil, let error = auth.profileError {
                 ContentUnavailableView {
@@ -60,8 +62,8 @@ struct MyAccountView: View {
                     Button("Retry") {
                         Task { await auth.refreshProfile() }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(CuberroTheme.accentDeep)
+                    .buttonStyle(CuberroPrimaryButtonStyle())
+                    .frame(maxWidth: 200)
                 }
             } else {
                 content
@@ -74,6 +76,7 @@ struct MyAccountView: View {
             if auth.isAuthenticated, auth.user != nil {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Edit") { startEditing() }
+                        .foregroundStyle(CuberroTheme.accentDeep)
                 }
             }
         }
@@ -82,6 +85,7 @@ struct MyAccountView: View {
         }
         .sheet(isPresented: $isEditing) {
             editSheet
+                .preferredColorScheme(.light)
         }
         .refreshable {
             await auth.refreshProfile()
@@ -94,113 +98,250 @@ struct MyAccountView: View {
     }
 
     private var content: some View {
-        List {
-            Section {
-                HStack(spacing: 14) {
-                    Text(initials)
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 54, height: 54)
-                        .background(CuberroTheme.accentDeep, in: Circle())
-                        .accessibilityHidden(true)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                // Warm cream profile header
+                CuberroCard(background: CuberroTheme.cream, borderColor: CuberroTheme.creamBorder) {
+                    HStack(spacing: 14) {
+                        Text(initials)
+                            .font(CuberroTheme.ui(16, weight: .medium))
+                            .foregroundStyle(.white)
+                            .frame(width: 50, height: 50)
+                            .background(CuberroTheme.charcoal, in: Circle())
+                            .accessibilityHidden(true)
 
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(auth.user?.displayName ?? "Cuberro member")
-                            .font(.headline)
-                            .foregroundStyle(CuberroTheme.textPrimary)
-                        if let email = auth.user?.email, !email.isEmpty {
-                            Text(email)
-                                .font(.subheadline)
-                                .foregroundStyle(CuberroTheme.textSecondary)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.vertical, 6)
-            }
-
-            Section("Details") {
-                LabeledContent("Name", value: nonEmpty(auth.user?.name) ?? "Not set")
-                LabeledContent("Email", value: nonEmpty(auth.user?.email) ?? "Not set")
-                LabeledContent("Phone", value: nonEmpty(auth.user?.phone) ?? "Not set")
-                Button {
-                    startEditing()
-                } label: {
-                    Label("Edit details", systemImage: "pencil")
-                }
-                .foregroundStyle(CuberroTheme.accentDeep)
-            }
-
-            Section("Shopping") {
-                NavigationLink {
-                    OrdersView()
-                } label: {
-                    Label("Orders", systemImage: "shippingbox")
-                }
-                Button {
-                    tabs.selectedTab = .wishlist
-                } label: {
-                    Label("Wishlist", systemImage: "heart")
-                }
-                .foregroundStyle(CuberroTheme.textPrimary)
-            }
-
-            Section {
-                ForEach(webSections) { section in
-                    NavigationLink(value: section) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(section.title)
-                                Text(section.subtitle)
-                                    .font(.caption)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(auth.user?.displayName ?? "Cuberro member")
+                                .font(CuberroTheme.ui(16, weight: .semibold))
+                                .foregroundStyle(CuberroTheme.textPrimary)
+                            if let email = auth.user?.email, !email.isEmpty {
+                                Text(email)
+                                    .font(CuberroTheme.ui(13))
                                     .foregroundStyle(CuberroTheme.textSecondary)
                             }
-                        } icon: {
-                            Image(systemName: section.systemImage)
-                                .foregroundStyle(CuberroTheme.accentDeep)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(16)
+                }
+
+                // Details
+                VStack(alignment: .leading, spacing: 8) {
+                    CuberroSectionKicker(text: "Details")
+                    CuberroCard {
+                        VStack(spacing: 0) {
+                            detailRow("Name", value: nonEmpty(auth.user?.name) ?? "Not set")
+                            CuberroDivider()
+                            detailRow("Email", value: nonEmpty(auth.user?.email) ?? "Not set")
+                            CuberroDivider()
+                            detailRow("Phone", value: nonEmpty(auth.user?.phone) ?? "Not set")
+                            CuberroDivider()
+                            Button {
+                                startEditing()
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Image(systemName: "pencil")
+                                        .font(.system(size: 14))
+                                        .foregroundStyle(CuberroTheme.accentDeep)
+                                    Text("Edit details")
+                                        .font(CuberroTheme.ui(14, weight: .medium))
+                                        .foregroundStyle(CuberroTheme.accentDeep)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(CuberroTheme.textMuted)
+                                }
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 13)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
-            } header: {
-                Text("More")
-            } footer: {
-                Text("These sections open cuberro.com, already signed in.")
-            }
 
-            if let error = auth.profileError {
-                Section {
-                    Label(error, systemImage: "exclamationmark.triangle")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
+                // Shopping
+                VStack(alignment: .leading, spacing: 8) {
+                    CuberroSectionKicker(text: "Shopping")
+                    CuberroCard {
+                        VStack(spacing: 0) {
+                            NavigationLink {
+                                OrdersView()
+                            } label: {
+                                linkRow(title: "Orders", subtitle: nil, systemImage: "shippingbox")
+                            }
+                            .buttonStyle(.plain)
+
+                            CuberroDivider()
+
+                            Button {
+                                tabs.selectedTab = .wishlist
+                            } label: {
+                                linkRow(title: "Wishlist", subtitle: nil, systemImage: "heart")
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+
+                // More (cuberro.com authenticated sections)
+                VStack(alignment: .leading, spacing: 8) {
+                    CuberroSectionKicker(text: "More")
+                    CuberroCard {
+                        VStack(spacing: 0) {
+                            ForEach(Array(webSections.enumerated()), id: \.element.id) { index, section in
+                                NavigationLink(value: section) {
+                                    linkRow(
+                                        title: section.title,
+                                        subtitle: section.subtitle,
+                                        systemImage: section.systemImage
+                                    )
+                                }
+                                .buttonStyle(.plain)
+
+                                if index < webSections.count - 1 {
+                                    CuberroDivider()
+                                }
+                            }
+                        }
+                    }
+
+                    Text("These sections open cuberro.com, already signed in.")
+                        .font(CuberroTheme.ui(12))
+                        .foregroundStyle(CuberroTheme.textSecondary)
+                        .padding(.horizontal, 2)
+                }
+
+                if let error = auth.profileError {
+                    HStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle")
+                        Text(error)
+                            .font(CuberroTheme.ui(12))
+                    }
+                    .foregroundStyle(CuberroTheme.warning)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(CuberroTheme.warningSoft)
                 }
             }
+            .frame(maxWidth: CuberroTheme.readableMaxWidth)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity)
         }
-        .scrollContentBackground(.hidden)
+    }
+
+    private func detailRow(_ label: String, value: String) -> some View {
+        HStack(spacing: 12) {
+            Text(label)
+                .font(CuberroTheme.ui(14))
+                .foregroundStyle(CuberroTheme.textPrimary)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(CuberroTheme.ui(14))
+                .foregroundStyle(CuberroTheme.textSecondary)
+                .multilineTextAlignment(.trailing)
+                .lineLimit(2)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 13)
+    }
+
+    private func linkRow(title: String, subtitle: String?, systemImage: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.system(size: 15))
+                .foregroundStyle(CuberroTheme.accentDeep)
+                .frame(width: 22, alignment: .center)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(CuberroTheme.ui(14))
+                    .foregroundStyle(CuberroTheme.textPrimary)
+                if let subtitle, !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(CuberroTheme.ui(12))
+                        .foregroundStyle(CuberroTheme.textSecondary)
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(CuberroTheme.textMuted)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 13)
+        .contentShape(Rectangle())
     }
 
     private var editSheet: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField("Full name", text: $editName)
-                        .textContentType(.name)
-                    TextField("Phone", text: $editPhone)
-                        .textContentType(.telephoneNumber)
-                        #if os(iOS)
-                        .keyboardType(.phonePad)
-                        #endif
-                } footer: {
-                    Text("Your email is used to sign in and can’t be changed here.")
-                }
-
-                if let error = saveError {
-                    Section {
-                        Text(error)
-                            .font(.footnote)
-                            .foregroundStyle(.red)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        CuberroSectionKicker(text: "Full name")
+                        TextField("Full name", text: $editName)
+                            .font(CuberroTheme.ui(15))
+                            .foregroundStyle(CuberroTheme.textPrimary)
+                            .textContentType(.name)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 12)
+                            .background(Color.white)
+                            .overlay(Rectangle().strokeBorder(CuberroTheme.border, lineWidth: 1))
                     }
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        CuberroSectionKicker(text: "Phone")
+                        TextField("Phone", text: $editPhone)
+                            .font(CuberroTheme.ui(15))
+                            .foregroundStyle(CuberroTheme.textPrimary)
+                            .textContentType(.telephoneNumber)
+                            #if os(iOS)
+                            .keyboardType(.phonePad)
+                            #endif
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 12)
+                            .background(Color.white)
+                            .overlay(Rectangle().strokeBorder(CuberroTheme.border, lineWidth: 1))
+                    }
+
+                    Text("Your email is used to sign in and can’t be changed here.")
+                        .font(CuberroTheme.ui(12))
+                        .foregroundStyle(CuberroTheme.textSecondary)
+
+                    if let error = saveError {
+                        Text(error)
+                            .font(CuberroTheme.ui(13))
+                            .foregroundStyle(CuberroTheme.danger)
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(CuberroTheme.dangerSoft)
+                    }
+
+                    Button {
+                        save()
+                    } label: {
+                        if isSaving {
+                            ProgressView()
+                                .tint(.white)
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            Text("Save changes")
+                        }
+                    }
+                    .buttonStyle(CuberroPrimaryButtonStyle())
+                    .disabled(isSaving || editName.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .opacity(isSaving || editName.trimmingCharacters(in: .whitespaces).isEmpty ? 0.6 : 1)
+                    .padding(.top, 4)
                 }
+                .frame(maxWidth: 480)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 18)
+                .frame(maxWidth: .infinity)
             }
+            .background(CuberroTheme.background.ignoresSafeArea())
             .navigationTitle("Edit details")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -209,14 +350,7 @@ struct MyAccountView: View {
                         saveError = nil
                         isEditing = false
                     }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    if isSaving {
-                        ProgressView()
-                    } else {
-                        Button("Save") { save() }
-                            .disabled(editName.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
+                    .foregroundStyle(CuberroTheme.accentDeep)
                 }
             }
         }
