@@ -31,6 +31,14 @@ workflows:
       - name: Ensure Xcode scheme is generated
         script: |
           xcodebuild -list -project "$XCODE_PROJECT"
+      - name: Ensure build number is higher than latest App Store Connect build
+        script: |
+          LATEST=$(app-store-connect get-latest-build-number "6815139801" 2>/dev/null || true)
+          if [[ "$LATEST" =~ ^[0-9]+$ ]]; then
+            NEW_BUILD=$((LATEST + 1))
+            echo "Bumping build number to $NEW_BUILD (latest on ASC: $LATEST)"
+            sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEW_BUILD;/g" "$XCODE_PROJECT/project.pbxproj"
+          fi
       - name: Build ipa for App Store / TestFlight
         script: |
           xcode-project build-ipa \
