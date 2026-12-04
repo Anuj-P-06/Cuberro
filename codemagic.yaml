@@ -6,15 +6,23 @@ workflows:
     integrations:
       app_store_connect: cuberro_asc
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.niloniglobal.cuberro
       vars:
         XCODE_PROJECT: "cuberro.xcodeproj"
         XCODE_SCHEME: "cuberro"
         BUNDLE_ID: "com.niloniglobal.cuberro"
       xcode: latest
     scripts:
+      - name: Initialize keychain
+        script: |
+          keychain initialize
+      - name: Fetch or create Apple signing files
+        script: |
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+      - name: Add certificates to keychain
+        script: |
+          keychain add-certificates
       - name: Set up code signing settings on Xcode project
         script: |
           xcode-project use-profiles
@@ -36,3 +44,4 @@ workflows:
         auth: integration
         submit_to_testflight: true
         submit_to_app_store: false
+
