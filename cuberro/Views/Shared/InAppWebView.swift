@@ -532,6 +532,47 @@ fileprivate let cuberroHideThirdPartyStoresJavaScript = """
 })();
 """
 
+/// Keep embedded product videos playing inline instead of hijacking the
+/// screen into fullscreen when a user scrolls past them on iPhone.
+fileprivate let cuberroInlineVideosJavaScript = """
+(function() {
+  if (window.__cuberroInlineVideos) return;
+  window.__cuberroInlineVideos = true;
+
+  function patchVideo(el) {
+    if (!el || el.tagName !== 'VIDEO') return;
+    el.playsInline = true;
+    el.setAttribute('playsinline', '');
+    el.setAttribute('webkit-playsinline', '');
+  }
+
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    var videos = root.querySelectorAll('video');
+    for (var i = 0; i < videos.length; i++) patchVideo(videos[i]);
+  }
+
+  function start() {
+    scan(document);
+    new MutationObserver(function(records) {
+      for (var i = 0; i < records.length; i++) {
+        var added = records[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var node = added[j];
+          if (node.nodeType !== 1) continue;
+          if (node.tagName === 'VIDEO') { patchVideo(node); } else { scan(node); }
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+"""
+
 fileprivate let cuberroBridgeHandlerName = "cuberroBridge"
 
 fileprivate let cuberroBridgeJavaScript = """
@@ -639,6 +680,13 @@ struct WebViewRepresentable: UIViewRepresentable {
         )
         userContent.addUserScript(
             WKUserScript(
+                source: cuberroInlineVideosJavaScript,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: false
+            )
+        )
+        userContent.addUserScript(
+            WKUserScript(
                 source: cuberroBridgeJavaScript,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true
@@ -647,6 +695,8 @@ struct WebViewRepresentable: UIViewRepresentable {
 
         let config = WKWebViewConfiguration()
         config.userContentController = userContent
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
 
         let view = WKWebView(frame: .zero, configuration: config)
         view.allowsBackForwardNavigationGestures = true
@@ -748,6 +798,7 @@ struct WebViewRepresentable: UIViewRepresentable {
                 webView.evaluateJavaScript(cuberroEssentialCookiesJavaScript, completionHandler: nil)
                 webView.evaluateJavaScript(cuberroBridgeJavaScript, completionHandler: nil)
                 webView.evaluateJavaScript(cuberroHideThirdPartyStoresJavaScript, completionHandler: nil)
+                webView.evaluateJavaScript(cuberroInlineVideosJavaScript, completionHandler: nil)
                 if let token = self.parent.sessionToken, !token.isEmpty {
                     webView.evaluateJavaScript(
                         WebSessionBridge.sessionInjectionScript(token: token, user: self.parent.sessionUser),

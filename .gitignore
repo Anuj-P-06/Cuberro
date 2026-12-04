@@ -3,6 +3,10 @@
 *.p12
 *.mobileprovision
 
+# Local test recordings
+*.mp4
+*.mov
+
 # macOS / Archive noise
 .DS_Store
 __MACOSX/

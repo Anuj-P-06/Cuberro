@@ -79,7 +79,7 @@ final class WishlistStore {
                 ? preferredProductId
                 : WishlistItem.productSlug(from: productURL)
             if let slugOrId {
-                resolvedId = try? await CatalogService.fetchProduct(slugOrId: slugOrId).id
+                resolvedId = try? await CatalogService.fetchProduct(slugOrId: slugOrId).productId
             } else {
                 resolvedId = nil
             }
@@ -174,7 +174,7 @@ final class WishlistStore {
             if let existing = guest.productId, !existing.isEmpty {
                 productId = existing
             } else if let slug = guest.slugOrIdFromURL {
-                productId = try? await CatalogService.fetchProduct(slugOrId: slug).id
+                productId = try? await CatalogService.fetchProduct(slugOrId: slug).productId
             } else {
                 productId = nil
             }

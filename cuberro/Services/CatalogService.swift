@@ -64,7 +64,8 @@ enum CatalogService {
         }
 
         let payload: CatalogProductsPage = try await StorefrontAPI.get("products", query: items)
-        let products = payload.items.compactMap { $0.normalized() }
+        var seen = Set<String>()
+        let products = payload.items.compactMap { $0.normalized() }.filter { seen.insert($0.id).inserted }
         let page = payload.pagination?.page ?? query.page
         let totalPages = max(payload.pagination?.totalPages ?? 1, 1)
         let total = payload.pagination?.total ?? products.count
