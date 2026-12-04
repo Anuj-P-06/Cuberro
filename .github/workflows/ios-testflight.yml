@@ -57,10 +57,7 @@ jobs:
         run: |
           xcodebuild -list -project cuberro.xcodeproj
 
-      - name: Archive iOS app
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      - name: Archive iOS app (unsigned; cloud-signed during export)
         run: |
           xcodebuild archive \
             -project cuberro.xcodeproj \
@@ -68,13 +65,11 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/cuberro.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUM" \
-            CODE_SIGN_STYLE=Automatic \
-            DEVELOPMENT_TEAM=34RFMM885M
+            DEVELOPMENT_TEAM=34RFMM885M \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Create ExportOptions.plist
         run: |
