@@ -1,0 +1,38 @@
+workflows:
+  ios-testflight:
+    name: Cuberro iOS TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: cuberro_asc
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.niloniglobal.cuberro
+      vars:
+        XCODE_PROJECT: "cuberro.xcodeproj"
+        XCODE_SCHEME: "cuberro"
+        BUNDLE_ID: "com.niloniglobal.cuberro"
+      xcode: latest
+    scripts:
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles
+      - name: Ensure Xcode scheme is generated
+        script: |
+          xcodebuild -list -project "$XCODE_PROJECT"
+      - name: Build ipa for App Store / TestFlight
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME" \
+            --archive-flags="-destination 'generic/platform=iOS'"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
